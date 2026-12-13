@@ -155,3 +155,7 @@ header .busca-topo button:hover{background:rgba(255,255,255,.14)}
 
 /* Webinars: sem sessão com inscrição aberta, a agenda não mostra o aviso; a programação fica no texto da página. */
 .cw-agenda .cw-aviso{display:none}
+/* Cursos: capa do cartão em 16:9 (o atributo height da imagem anulava o aspect-ratio do plugin) e capa da página do curso mais contida */
+.cc-cartoes{grid-template-columns:repeat(auto-fill,minmax(280px,360px))}
+.cc-cartao__img{height:auto!important;aspect-ratio:16/9;object-fit:cover}
+.capa-curso{max-width:640px;width:100%;height:auto;border-radius:18px}
