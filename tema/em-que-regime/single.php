@@ -1,4 +1,7 @@
-<?php get_header(); while (have_posts()) : the_post();
+<?php
+/* Webinars, cursos e outros tipos dos plugins usam o modelo de página: o layout de guia é só para posts. */
+if (get_post_type() !== 'post') { require __DIR__ . '/page.php'; return; }
+get_header(); while (have_posts()) : the_post();
 $a = eqrt_assunto_do_post();
 $conteudo = apply_filters('the_content', get_the_content());
 $indice = eqrt_indice($conteudo);
