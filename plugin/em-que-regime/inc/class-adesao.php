@@ -1,6 +1,7 @@
 <?php
 /**
- * Manifestação de interesse de escritórios na pesquisa: [emqueregime_adesao].
+ * Manifestação de interesse de escritórios na pesquisa: [emqueregime_adesao],
+ * no fim da página A pesquisa (/a-pesquisa/).
  *
  * O QUE ESTE FORMULÁRIO É, e o que não é. É um "quero saber mais" de um
  * escritório de contabilidade. NÃO é adesão formal nem consentimento de
@@ -42,6 +43,31 @@ final class EmQueRegime_Adesao {
         add_action('admin_post_nopriv_' . self::ACAO, [self::class, 'receber']);
         add_action('admin_post_' . self::ACAO, [self::class, 'receber']);
         add_action('init', [self::class, 'tipo_privado']);
+        add_action('init', [self::class, 'migrar'], 30);
+    }
+
+    /** a seção que entra no fim da página A pesquisa */
+    public static function secao(): string {
+        return "\n\n<h2>Quero participar</h2>\n\n"
+            . "<p>Se o seu escritório abre empresas e quer participar quando a pesquisa começar, deixe o contato. É só uma manifestação de interesse: nenhum dado de cliente é pedido agora, e a participação, se acontecer, vem com um termo próprio depois da aprovação no Comitê de Ética.</p>\n\n"
+            . "[emqueregime_adesao]";
+    }
+
+    /**
+     * Uma vez só: põe o formulário no fim da página A pesquisa (/a-pesquisa/),
+     * se ela ainda tiver o texto do tema e não tiver o formulário. Texto mexido
+     * à mão não é tocado.
+     */
+    public static function migrar(): void {
+        if ((int) get_option('eqr_adesao_versao') >= 1) {
+            return;
+        }
+        $p = get_page_by_path('a-pesquisa');
+        if ($p instanceof WP_Post && false === strpos($p->post_content, '[emqueregime_adesao')
+            && false !== strpos($p->post_content, 'A ferramenta é gratuita e de código aberto')) {
+            wp_update_post(['ID' => $p->ID, 'post_content' => rtrim($p->post_content) . self::secao()]);
+        }
+        update_option('eqr_adesao_versao', 1, false);
     }
 
     /** o guarda-volumes para quando o Caderno Newsletter não estiver ativo */
@@ -115,7 +141,7 @@ final class EmQueRegime_Adesao {
     }
 
     public static function receber(): void {
-        $volta = wp_get_referer() ?: home_url('/pesquisa/');
+        $volta = wp_get_referer() ?: home_url('/a-pesquisa/');
         $volta = remove_query_arg('interesse', $volta);
         $p = $_POST; // phpcs:ignore WordPress.Security.NonceVerification -- conferido abaixo
         if (empty($p['eqr_n']) || !wp_verify_nonce((string) $p['eqr_n'], self::ACAO) || !empty($p['eqr_site'])) {
