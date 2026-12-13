@@ -58,6 +58,36 @@ export interface EntradaComparativo {
    * é melhor ser transportada visivelmente do que recalculada depois.
    */
   venda_pj?: number;
+  /**
+   * RECEITA SEGREGADA POR ATIVIDADE (13/12/2026).
+   *
+   * Uma empresa que revende peças e cobra mão de obra não está "no Anexo I"
+   * nem "no Anexo III": está nos dois, cada um com a sua parte da receita. O
+   * PGDAS faz assim, e o comparativo fazia diferente — tratava a empresa
+   * inteira pelo anexo de um setor só.
+   *
+   * Ausente (ou vazia): o comportamento de sempre, por `anexo` e `setor`.
+   * Presente: manda em tudo o que depende da atividade — anexo do Simples,
+   * presunção do Presumido e ICMS ou ISS. A RBT12 continua sendo a da empresa
+   * inteira, que é o que define a faixa em cada tabela.
+   */
+  atividades?: AtividadeDaReceita[];
+}
+
+/** uma fatia da receita, já classificada (ver `atividadesDeAbertura` em lib/abertura.ts) */
+export interface AtividadeDaReceita {
+  /** como a atividade aparece no laudo */
+  rotulo: string;
+  /** anexo do Simples desta fatia (1 a 5) */
+  anexo: number;
+  /** participação na receita, em fração (0,4 = 40%) */
+  share: number;
+  /** mercadoria paga ICMS; serviço paga ISS */
+  tributo: "icms" | "iss";
+  /** presunção de IRPJ desta atividade no Presumido */
+  presuncao_irpj: number;
+  /** presunção de CSLL desta atividade no Presumido */
+  presuncao_csll: number;
 }
 
 export interface Premissas {
@@ -167,29 +197,100 @@ function ibsCbsLiquido(e: EntradaComparativo, p: Premissas) {
   return { aliq, debito, credito, liquido: Math.max(debito - credito, 0) };
 }
 
+/* ------------------------------------------------- receita por atividade -- */
+
+const fmtPct = (v: number, casas = 2) => (v * 100).toFixed(casas).replace(".", ",");
+
+/**
+ * As fatias da receita. Sem `atividades`, uma fatia só, montada do `anexo`, do
+ * `setor` e das presunções das premissas — exatamente o que o motor fazia antes.
+ * Com elas, as participações são normalizadas para somar 100%: a tela não deixa
+ * passar fora disso, mas o laudo não pode escalar um número em silêncio, e por
+ * isso `receitaSegregada` diz quando houve mais de uma fatia.
+ */
+export function fatiasDaReceita(e: EntradaComparativo, p: Premissas): AtividadeDaReceita[] {
+  const validas = (e.atividades ?? []).filter((a) => a && a.share > 0);
+  if (validas.length === 0) {
+    return [
+      {
+        rotulo: ROTULO_SETOR[e.setor] ?? e.setor,
+        anexo: e.anexo,
+        share: 1,
+        tributo: tributoEstadualMunicipal(e.setor),
+        presuncao_irpj: p.presuncao_irpj,
+        presuncao_csll: p.presuncao_csll,
+      },
+    ];
+  }
+  const soma = validas.reduce((t, a) => t + a.share, 0);
+  return validas.map((a) => ({ ...a, share: a.share / soma }));
+}
+
+/** a receita está dividida entre atividades diferentes? */
+export function receitaSegregada(e: EntradaComparativo): boolean {
+  return (e.atividades ?? []).filter((a) => a && a.share > 0).length > 1;
+}
+
+/** CPP fora do DAS: só a parte da folha que corresponde à receita do Anexo IV */
+function cppForaDoDas(e: EntradaComparativo, p: Premissas, fatias: AtividadeDaReceita[]): LinhaCarga | null {
+  const shareIV = fatias.filter((f) => !cppNoDas(f.anexo)).reduce((t, f) => t + f.share, 0);
+  if (shareIV <= 0) return null;
+  if (shareIV >= 0.9999) {
+    return {
+      rotulo: "CPP patronal (fora do DAS)",
+      valor: e.folha * p.cpp,
+      origem: `Anexo IV não inclui a contribuição patronal — ${fmtPct(p.cpp, 1)}% sobre a folha`,
+    };
+  }
+  return {
+    rotulo: "CPP patronal (fora do DAS)",
+    valor: e.folha * shareIV * p.cpp,
+    origem: `Anexo IV não inclui a contribuição patronal — ${fmtPct(p.cpp, 1)}% sobre a parte da folha proporcional à receita do Anexo IV (${fmtPct(shareIV, 0)}%). Premissa: a folha não está separada por atividade`,
+  };
+}
+
+/** ICMS e ISS: uma linha por tributo, cada um sobre a parte da receita que o paga */
+function tributosLocais(e: EntradaComparativo, p: Premissas, fatias: AtividadeDaReceita[]): LinhaCarga[] {
+  const linhas: LinhaCarga[] = [];
+  (["icms", "iss"] as const).forEach((qual) => {
+    const share = fatias.filter((f) => f.tributo === qual).reduce((t, f) => t + f.share, 0);
+    if (share <= 0) return;
+    const aliq = qual === "icms" ? p.icms : p.iss;
+    linhas.push({
+      rotulo: qual === "icms" ? "ICMS" : "ISS",
+      valor: e.receita * share * aliq,
+      origem:
+        share >= 0.9999
+          ? `${fmtPct(aliq, 1)}% — segue cheio até 2029`
+          : `${fmtPct(aliq, 1)}% sobre ${fmtPct(share, 0)}% da receita — segue cheio até 2029`,
+    });
+  });
+  return linhas;
+}
+
 /* ------------------------------------------------------------ SIMPLES ----- */
 
 function simplesPuro(e: EntradaComparativo, p: Premissas): ResultadoRegime {
-  const efetiva = aliquotaEfetivaSimples(e.anexo, e.receita) ?? 0;
-  const das = e.receita * efetiva;
-  const composicao: LinhaCarga[] = [
-    {
-      rotulo: "DAS (unificado)",
-      valor: das,
-      origem: `alíquota efetiva de ${(efetiva * 100).toFixed(2).replace(".", ",")}% sobre a RBT12, Anexo ${e.anexo}`,
-    },
-  ];
+  const fatias = fatiasDaReceita(e, p);
+  const segregada = fatias.length > 1;
+  const composicao: LinhaCarga[] = fatias.map((f) => {
+    const efetiva = aliquotaEfetivaSimples(f.anexo, e.receita) ?? 0;
+    return segregada
+      ? {
+          rotulo: `DAS · ${f.rotulo} (Anexo ${f.anexo})`,
+          valor: e.receita * f.share * efetiva,
+          origem: `${fmtPct(f.share, 0)}% da receita a ${fmtPct(efetiva)}%, alíquota efetiva do Anexo ${f.anexo} sobre a RBT12 da empresa inteira`,
+        }
+      : {
+          rotulo: "DAS (unificado)",
+          valor: e.receita * efetiva,
+          origem: `alíquota efetiva de ${fmtPct(efetiva)}% sobre a RBT12, Anexo ${f.anexo}`,
+        };
+  });
 
-  let total = das;
-  if (!cppNoDas(e.anexo)) {
-    const cpp = e.folha * p.cpp;
-    composicao.push({
-      rotulo: "CPP patronal (fora do DAS)",
-      valor: cpp,
-      origem: `Anexo IV não inclui a contribuição patronal — ${(p.cpp * 100).toFixed(1).replace(".", ",")}% sobre a folha`,
-    });
-    total += cpp;
-  }
+  const cpp = cppForaDoDas(e, p, fatias);
+  if (cpp) composicao.push(cpp);
+  const total = composicao.reduce((t, l) => t + l.valor, 0);
 
   return {
     regime: "simples_puro",
@@ -206,36 +307,38 @@ function simplesPuro(e: EntradaComparativo, p: Premissas): ResultadoRegime {
 }
 
 function simplesHibrido(e: EntradaComparativo, p: Premissas): ResultadoRegime {
-  const efetiva = aliquotaEfetivaSimples(e.anexo, e.receita) ?? 0;
-  const ddas = dDASefetivo(e.anexo, e.receita);
-  const dasCheio = e.receita * efetiva;
-  const saiDoDas = e.receita * ddas.das;
-  const dasReduzido = Math.max(dasCheio - saiDoDas, 0);
+  const fatias = fatiasDaReceita(e, p);
+  const segregada = fatias.length > 1;
   const { aliq, debito, credito, liquido } = ibsCbsLiquido(e, p);
 
-  const composicao: LinhaCarga[] = [
-    {
-      rotulo: "DAS reduzido",
-      valor: dasReduzido,
-      origem: `DAS de ${(efetiva * 100).toFixed(2).replace(".", ",")}% menos a fatia que virou CBS (${(ddas.das * 100).toFixed(2).replace(".", ",")}%)`,
-    },
+  const composicao: LinhaCarga[] = fatias.map((f) => {
+    const efetiva = aliquotaEfetivaSimples(f.anexo, e.receita) ?? 0;
+    const ddas = dDASefetivo(f.anexo, e.receita);
+    const reduzido = Math.max(e.receita * f.share * (efetiva - ddas.das), 0);
+    const conta = `DAS de ${fmtPct(efetiva)}% menos a fatia que virou CBS (${fmtPct(ddas.das)}%)`;
+    return segregada
+      ? { rotulo: `DAS reduzido · ${f.rotulo} (Anexo ${f.anexo})`, valor: reduzido, origem: `${fmtPct(f.share, 0)}% da receita: ${conta}` }
+      : { rotulo: "DAS reduzido", valor: reduzido, origem: conta };
+  });
+  composicao.push(
     {
       rotulo: "IBS + CBS (débito)",
       valor: debito,
-      origem: `${(aliq * 100).toFixed(2).replace(".", ",")}% sobre a receita`,
+      origem: `${fmtPct(aliq)}% sobre a receita`,
     },
     {
       rotulo: "Crédito de compras",
       valor: -credito,
       origem: `${(e.compras_credito * 100).toFixed(0)}% da receita em compras com crédito`,
-    },
-  ];
+    }
+  );
 
+  const dasReduzido = composicao.slice(0, fatias.length).reduce((t, l) => t + l.valor, 0);
   let total = dasReduzido + liquido;
-  if (!cppNoDas(e.anexo)) {
-    const cpp = e.folha * p.cpp;
-    composicao.push({ rotulo: "CPP patronal (fora do DAS)", valor: cpp, origem: "Anexo IV" });
-    total += cpp;
+  const cpp = cppForaDoDas(e, p, fatias);
+  if (cpp) {
+    composicao.push(segregada ? cpp : { rotulo: "CPP patronal (fora do DAS)", valor: cpp.valor, origem: "Anexo IV" });
+    total += cpp.valor;
   }
 
   return {
@@ -256,24 +359,33 @@ function simplesHibrido(e: EntradaComparativo, p: Premissas): ResultadoRegime {
 /* ---------------------------------------------------------- PRESUMIDO ----- */
 
 function presumido(e: EntradaComparativo, p: Premissas): ResultadoRegime {
-  const baseIrpj = e.receita * p.presuncao_irpj;
-  const baseCsll = e.receita * p.presuncao_csll;
+  const fatias = fatiasDaReceita(e, p);
+  const segregada = fatias.length > 1;
+  /* com uma fatia só, as presunções são as das premissas, como sempre */
+  const presIrpj = fatias.reduce((t, f) => t + f.share * f.presuncao_irpj, 0);
+  const presCsll = fatias.reduce((t, f) => t + f.share * f.presuncao_csll, 0);
+  const baseIrpj = e.receita * presIrpj;
+  const baseCsll = e.receita * presCsll;
   const { irpj, adicional } = irpjComAdicional(baseIrpj, p);
   const csll = baseCsll * p.csll;
   const { aliq, debito, credito, liquido } = ibsCbsLiquido(e, p);
   const cpp = e.folha * p.cpp;
-  const qual = tributoEstadualMunicipal(e.setor);
-  const aliqEst = qual === "icms" ? p.icms : p.iss;
-  const estadual = e.receita * aliqEst;
+  const locais = tributosLocais(e, p, fatias);
+  const estadual = locais.reduce((t, l) => t + l.valor, 0);
+
+  const presTexto = (campo: "presuncao_irpj" | "presuncao_csll", media: number) =>
+    segregada
+      ? `presunção média de ${fmtPct(media, 1)}% da receita (${fatias.map((f) => `${fmtPct(f[campo], 0)}% sobre ${f.rotulo.toLowerCase()}`).join(", ")})`
+      : `presunção de ${(media * 100).toFixed(0)}% da receita`;
 
   const composicao: LinhaCarga[] = [
-    { rotulo: "IRPJ", valor: irpj, origem: `${(p.irpj * 100).toFixed(0)}% sobre presunção de ${(p.presuncao_irpj * 100).toFixed(0)}% da receita` },
+    { rotulo: "IRPJ", valor: irpj, origem: `${(p.irpj * 100).toFixed(0)}% sobre ${presTexto("presuncao_irpj", presIrpj)}` },
     { rotulo: "Adicional de IRPJ", valor: adicional, origem: `${(p.adicional_irpj * 100).toFixed(0)}% sobre o que excede R$ ${p.limite_adicional.toLocaleString("pt-BR")} de base no ano` },
-    { rotulo: "CSLL", valor: csll, origem: `${(p.csll * 100).toFixed(0)}% sobre presunção de ${(p.presuncao_csll * 100).toFixed(0)}% da receita` },
-    { rotulo: "IBS + CBS (débito)", valor: debito, origem: `${(aliq * 100).toFixed(2).replace(".", ",")}% sobre a receita` },
+    { rotulo: "CSLL", valor: csll, origem: `${(p.csll * 100).toFixed(0)}% sobre ${presTexto("presuncao_csll", presCsll)}` },
+    { rotulo: "IBS + CBS (débito)", valor: debito, origem: `${fmtPct(aliq)}% sobre a receita` },
     { rotulo: "Crédito de compras", valor: -credito, origem: `${(e.compras_credito * 100).toFixed(0)}% da receita em compras com crédito` },
-    { rotulo: qual === "icms" ? "ICMS" : "ISS", valor: estadual, origem: `${(aliqEst * 100).toFixed(1).replace(".", ",")}% — segue cheio até 2029` },
-    { rotulo: "CPP patronal", valor: cpp, origem: `${(p.cpp * 100).toFixed(1).replace(".", ",")}% sobre a folha` },
+    ...locais,
+    { rotulo: "CPP patronal", valor: cpp, origem: `${fmtPct(p.cpp, 1)}% sobre a folha` },
   ];
 
   const total = irpj + adicional + csll + liquido + estadual + cpp;
@@ -296,23 +408,23 @@ function presumido(e: EntradaComparativo, p: Premissas): ResultadoRegime {
 /* --------------------------------------------------------------- REAL ----- */
 
 function real(e: EntradaComparativo, p: Premissas): ResultadoRegime {
+  const fatias = fatiasDaReceita(e, p);
   const lucro = Math.max(e.receita * e.margem_lucro, 0);
   const { irpj, adicional } = irpjComAdicional(lucro, p);
   const csll = lucro * p.csll;
   const { aliq, debito, credito, liquido } = ibsCbsLiquido(e, p);
   const cpp = e.folha * p.cpp;
-  const qual = tributoEstadualMunicipal(e.setor);
-  const aliqEst = qual === "icms" ? p.icms : p.iss;
-  const estadual = e.receita * aliqEst;
+  const locais = tributosLocais(e, p, fatias);
+  const estadual = locais.reduce((t, l) => t + l.valor, 0);
 
   const composicao: LinhaCarga[] = [
     { rotulo: "IRPJ", valor: irpj, origem: `${(p.irpj * 100).toFixed(0)}% sobre lucro de ${(e.margem_lucro * 100).toFixed(0)}% da receita` },
     { rotulo: "Adicional de IRPJ", valor: adicional, origem: `${(p.adicional_irpj * 100).toFixed(0)}% sobre o lucro que excede R$ ${p.limite_adicional.toLocaleString("pt-BR")} no ano` },
     { rotulo: "CSLL", valor: csll, origem: `${(p.csll * 100).toFixed(0)}% sobre o lucro` },
-    { rotulo: "IBS + CBS (débito)", valor: debito, origem: `${(aliq * 100).toFixed(2).replace(".", ",")}% sobre a receita` },
+    { rotulo: "IBS + CBS (débito)", valor: debito, origem: `${fmtPct(aliq)}% sobre a receita` },
     { rotulo: "Crédito de compras", valor: -credito, origem: `${(e.compras_credito * 100).toFixed(0)}% da receita em compras com crédito` },
-    { rotulo: qual === "icms" ? "ICMS" : "ISS", valor: estadual, origem: `${(aliqEst * 100).toFixed(1).replace(".", ",")}% — segue cheio até 2029` },
-    { rotulo: "CPP patronal", valor: cpp, origem: `${(p.cpp * 100).toFixed(1).replace(".", ",")}% sobre a folha` },
+    ...locais,
+    { rotulo: "CPP patronal", valor: cpp, origem: `${fmtPct(p.cpp, 1)}% sobre a folha` },
   ];
 
   const total = irpj + adicional + csll + liquido + estadual + cpp;

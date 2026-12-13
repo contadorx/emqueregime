@@ -7,6 +7,7 @@ import {
   TETOS,
   type EntradaComparativo,
   type Premissas,
+  type AtividadeDaReceita,
   type ResultadoComparativo,
   type ResultadoRegime,
   type Setor,
@@ -23,6 +24,8 @@ import { memoriaDeCalculo, type PassoCalculo } from "./memoria";
 import {
   decidir,
   dDASefetivo,
+  dDASsegregado,
+  type DDAS,
   PARAMETROS_2027,
   SAIDAS,
   type Respostas,
@@ -169,6 +172,112 @@ export interface EntradaAbertura {
    * A tradução para o motor fica em `respostasDoMotor()`: true → 2, false → 1.
    */
   poder_preco: boolean;
+  /**
+   * A RECEITA POR ATIVIDADE (13/12/2026), até quatro fatias.
+   *
+   * `setor` dizia "a empresa é de serviços" — e a oficina que revende peças e
+   * cobra mão de obra, ou a escola que vende apostila, ficava num anexo só. O
+   * PGDAS não faz assim: cada receita vai ao anexo da sua atividade, todas com
+   * a faixa da RBT12 da empresa inteira.
+   *
+   * QUEM PREENCHE O QUÊ. A descrição e a participação são de quem abre: ele
+   * sabe o que vai vender e quanto de cada coisa. O TIPO (o anexo) é do
+   * escritório: é classificação fiscal, e é onde o fundador mais erra. A tela
+   * diz isso, e o link de compartilhar deixa cada lado completar a sua parte.
+   *
+   * OPCIONAL E ADITIVO, pelo mesmo motivo de `qual_respondido`: estudo emitido
+   * sem este campo continua lido por `setor`, como foi emitido.
+   */
+  atividades?: AtividadeAbertura[];
+}
+
+/**
+ * Os tipos de atividade que a tela oferece. "Serviço do fator R" é o serviço
+ * que vai ao Anexo III ou V conforme a folha da empresa (fator R de 28%).
+ */
+export type TipoAtividade =
+  | "comercio"
+  | "industria"
+  | "servico_iii"
+  | "servico_iv"
+  | "servico_fator_r"
+  | "transporte_carga";
+
+export interface AtividadeAbertura {
+  tipo: TipoAtividade;
+  /** participação na receita, em fração (0,4 = 40%) */
+  participacao: number;
+  /** o que é, nas palavras de quem abre ("conserto", "revenda de peças") */
+  descricao?: string;
+}
+
+export const TIPOS_ATIVIDADE: Record<
+  TipoAtividade,
+  {
+    rotulo: string;
+    setor: Setor;
+    /** null: decide o fator R da empresa */
+    anexo: number | null;
+    tributo: "icms" | "iss";
+    presuncao_irpj: number;
+    presuncao_csll: number;
+  }
+> = {
+  comercio: { rotulo: "Comércio", setor: "comercio", anexo: 1, tributo: "icms", presuncao_irpj: 0.08, presuncao_csll: 0.12 },
+  industria: { rotulo: "Indústria", setor: "industria", anexo: 2, tributo: "icms", presuncao_irpj: 0.08, presuncao_csll: 0.12 },
+  servico_iii: { rotulo: "Serviço do Anexo III", setor: "servicos", anexo: 3, tributo: "iss", presuncao_irpj: 0.32, presuncao_csll: 0.32 },
+  servico_iv: { rotulo: "Serviço do Anexo IV", setor: "servicos", anexo: 4, tributo: "iss", presuncao_irpj: 0.32, presuncao_csll: 0.32 },
+  servico_fator_r: { rotulo: "Serviço do fator R", setor: "servicos", anexo: null, tributo: "iss", presuncao_irpj: 0.32, presuncao_csll: 0.32 },
+  transporte_carga: { rotulo: "Transporte de carga", setor: "transporte_carga", anexo: 3, tributo: "icms", presuncao_irpj: 0.08, presuncao_csll: 0.12 },
+};
+
+/** as atividades informadas e válidas, ou null quando a entrada é só por `setor` */
+export function atividadesInformadas(e: EntradaAbertura): AtividadeAbertura[] | null {
+  const v = (e.atividades ?? []).filter((a) => a && TIPOS_ATIVIDADE[a.tipo] && a.participacao > 0);
+  return v.length ? v.slice(0, 4) : null;
+}
+
+/** a atividade de maior receita — dá o rótulo e o setor "da empresa" */
+function dominante(ats: AtividadeAbertura[]): AtividadeAbertura {
+  return ats.reduce((a, b) => (b.participacao > a.participacao ? b : a));
+}
+
+/** o setor que vale para o que ainda pergunta por setor (presunções de partida, rótulos) */
+export function setorDaEntrada(e: EntradaAbertura): Setor {
+  const ats = atividadesInformadas(e);
+  return ats ? TIPOS_ATIVIDADE[dominante(ats).tipo].setor : e.setor;
+}
+
+/**
+ * AS FATIAS DA RECEITA, já com o anexo de cada uma. O fator R é da EMPRESA
+ * (folha total sobre receita total), e decide o anexo de TODA receita de
+ * serviço do fator R ao mesmo tempo — não existe fator R por atividade.
+ */
+export function atividadesDeAbertura(
+  e: EntradaAbertura,
+  receitaAnual: number,
+  folhaAnual: number
+): AtividadeDaReceita[] | null {
+  const ats = atividadesInformadas(e);
+  if (!ats) return null;
+  const anexoR = fatorR(receitaAnual, folhaAnual) >= FATOR_R_LIMITE - 1e-9 ? 3 : 5;
+  return ats.map((a) => {
+    const t = TIPOS_ATIVIDADE[a.tipo];
+    const desc = (a.descricao ?? "").trim();
+    return {
+      rotulo: desc ? `${desc} (${t.rotulo.charAt(0).toLowerCase() + t.rotulo.slice(1)})` : t.rotulo,
+      anexo: t.anexo ?? anexoR,
+      share: a.participacao,
+      tributo: t.tributo,
+      presuncao_irpj: t.presuncao_irpj,
+      presuncao_csll: t.presuncao_csll,
+    };
+  });
+}
+
+/** soma das participações (a tela trava fora de 100%) */
+export function somaAtividades(e: EntradaAbertura): number {
+  return (atividadesInformadas(e) ?? []).reduce((t, a) => t + a.participacao, 0);
 }
 
 export const ENTRADA_PADRAO: EntradaAbertura = {
@@ -239,7 +348,10 @@ export const INSS_SOCIO = 0.11;
 export function anexoDeAbertura(setor: Setor, receitaAnual: number, folhaAnual: number): number {
   const base = anexoDoSetor(setor);
   if (setor !== "servicos") return base;
-  return fatorR(receitaAnual, folhaAnual) >= FATOR_R_LIMITE ? 3 : 5;
+  /* a tolerância é para o próprio estudo do fator R, que põe a folha EXATAMENTE
+     em 28% da receita: em ponto flutuante isso dá 0,27999…, e a empresa cairia
+     no Anexo V no cenário feito para levá-la ao III */
+  return fatorR(receitaAnual, folhaAnual) >= FATOR_R_LIMITE - 1e-9 ? 3 : 5;
 }
 
 /**
@@ -342,13 +454,29 @@ export function premissasDoSetorDaAbertura(
   e: EntradaAbertura,
   base: Premissas = PREMISSAS_PADRAO
 ): Premissas {
-  return premissasDoSetor(e.setor, base);
+  return premissasDoSetor(setorDaEntrada(e), base);
 }
 
 /** converte a entrada mensal (como o sócio pensa) na entrada anual do motor */
 export function entradaAnual(e: EntradaAbertura, fator = 1): EntradaComparativo {
   const receita = e.receita_mensal * 12 * fator;
   const folha = (e.folha_mensal + e.prolabore_mensal) * 12;
+  const fatias = atividadesDeAbertura(e, receita, folha);
+  if (fatias) {
+    /* o anexo "da empresa" é o da maior fatia: serve de rótulo e para o motor
+       da carteira; a conta de carga usa todas as fatias */
+    const maior = fatias.reduce((a, b) => (b.share > a.share ? b : a));
+    return {
+      receita,
+      anexo: maior.anexo,
+      setor: setorDaEntrada(e),
+      folha,
+      compras_credito: e.compras_credito,
+      margem_lucro: e.margem_lucro,
+      venda_pj: fracaoPJ(e),
+      atividades: fatias,
+    };
+  }
   return {
     receita,
     anexo: anexoDeAbertura(e.setor, receita, folha),
@@ -368,7 +496,10 @@ export interface CenarioAbertura {
   chave: "baixo" | "base" | "alto";
   rotulo: string;
   receita_anual: number;
+  /** anexo da maior fatia da receita */
   anexo: number;
+  /** todos os anexos em que a receita cai, sem repetição e em ordem */
+  anexos: number[];
   comparativo: ResultadoComparativo;
   menor: ResultadoRegime | undefined;
 }
@@ -407,7 +538,18 @@ export function estudarFatorR(e: EntradaAbertura, premissas: Premissas): EstudoF
   const folhaAnual = (e.folha_mensal + e.prolabore_mensal) * 12;
   const atual = fatorR(receitaAnual, folhaAnual);
 
-  if (e.setor !== "servicos") {
+  const ats = atividadesInformadas(e);
+  const temFatorR = ats ? ats.some((a) => a.tipo === "servico_fator_r") : e.setor === "servicos";
+  /* com receita segregada, o fator R decide só a parte de serviço do fator R */
+  const shareR = ats
+    ? ats.filter((a) => a.tipo === "servico_fator_r").reduce((t, a) => t + a.participacao, 0) /
+      ats.reduce((t, a) => t + a.participacao, 0)
+    : 1;
+  const quem = shareR < 0.9999
+    ? `a receita de serviço do fator R (${Math.round(shareR * 100)}% do faturamento)`
+    : "a empresa";
+
+  if (!temFatorR) {
     return {
       aplicavel: false,
       atual,
@@ -416,7 +558,9 @@ export function estudarFatorR(e: EntradaAbertura, premissas: Premissas): EstudoF
       custo_extra_anual: 0,
       economia_anual: 0,
       vale: false,
-      frase: "Fator R não se aplica: ele decide entre os Anexos III e V, que são de serviço.",
+      frase: ats
+        ? "Fator R não se aplica: nenhuma das atividades informadas é serviço do fator R (Anexo III ou V)."
+        : "Fator R não se aplica: ele decide entre os Anexos III e V, que são de serviço.",
     };
   }
 
@@ -432,17 +576,20 @@ export function estudarFatorR(e: EntradaAbertura, premissas: Premissas): EstudoF
       custo_extra_anual: 0,
       economia_anual: 0,
       vale: true,
-      frase: `A folha projetada já passa dos ${Math.round(FATOR_R_LIMITE * 100)}% da receita: o Anexo III está garantido desde o primeiro ano. Mantenha o pró-labore nesse patamar — se ele cair, o enquadramento vai junto.`,
+      frase: `A folha projetada já passa dos ${Math.round(FATOR_R_LIMITE * 100)}% da receita: ${quem === "a empresa" ? "o Anexo III está garantido" : quem + " fica no Anexo III"} desde o primeiro ano. Mantenha o pró-labore nesse patamar — se ele cair, o enquadramento vai junto.`,
     };
   }
 
   // quanto custa e quanto economiza — as duas pontas na mesma moeda
   const custo = falta * INSS_SOCIO;
-  const comV = compararRegimes({ ...entradaAnual(e), anexo: 5 }, premissas);
-  const comIII = compararRegimes(
-    { ...entradaAnual(e), anexo: 3, folha: folhaAnual + falta },
-    premissas
-  );
+  /* com atividades, o anexo de cada fatia sai do fator R da folha: basta
+     subir o pró-labore na entrada; sem elas, o caminho de sempre */
+  const comV = ats
+    ? compararRegimes(entradaAnual(e), premissas)
+    : compararRegimes({ ...entradaAnual(e), anexo: 5 }, premissas);
+  const comIII = ats
+    ? compararRegimes(entradaAnual({ ...e, prolabore_mensal: e.prolabore_mensal + falta / 12 }), premissas)
+    : compararRegimes({ ...entradaAnual(e), anexo: 3, folha: folhaAnual + falta }, premissas);
   const dasV = comV.regimes.find((r) => r.regime === "simples_puro")?.total ?? 0;
   const dasIII = comIII.regimes.find((r) => r.regime === "simples_puro")?.total ?? 0;
   const economia = dasV - dasIII;
@@ -460,7 +607,7 @@ export function estudarFatorR(e: EntradaAbertura, premissas: Premissas): EstudoF
     economia_anual: economia,
     vale,
     frase: vale
-      ? `Subindo o pró-labore em ${reais(falta / 12)} por mês, a folha alcança os ${Math.round(FATOR_R_LIMITE * 100)}% e a empresa nasce no Anexo III: ${reais(economia)} a menos de DAS por ano, contra ${reais(custo)} de INSS a mais. Compensa — e o dinheiro do pró-labore não é gasto, é remuneração do sócio.`
+      ? `Subindo o pró-labore em ${reais(falta / 12)} por mês, a folha alcança os ${Math.round(FATOR_R_LIMITE * 100)}% e ${quem} nasce no Anexo III: ${reais(economia)} a menos de DAS por ano, contra ${reais(custo)} de INSS a mais. Compensa — e o dinheiro do pró-labore não é gasto, é remuneração do sócio.`
       : `Para alcançar os ${Math.round(FATOR_R_LIMITE * 100)}% seria preciso subir o pró-labore em ${reais(falta / 12)} por mês. O INSS extra (${reais(custo)}/ano) supera a economia de DAS (${reais(economia)}/ano): neste desenho, não compensa forçar o Anexo III.`,
   };
 }
@@ -616,13 +763,29 @@ export interface DecisaoDaAbertura {
  * cálculo. A instabilidade entre cenários já é relatada por `estavel`, sobre o
  * comparador, e é lá que ela pertence.
  */
+/**
+ * O dDAS da abertura: por anexo, ponderado pela receita de cada atividade,
+ * quando a receita é segregada (`dDASsegregado`, o mesmo da carteira); o de um
+ * anexo só nos demais casos.
+ */
+export function dDASdaEntrada(ea: EntradaComparativo): DDAS {
+  const fatias = ea.atividades ?? [];
+  if (fatias.length > 1) {
+    return dDASsegregado(
+      fatias.map((f) => ({ anexo: f.anexo, share: f.share })),
+      ea.receita
+    );
+  }
+  return dDASefetivo(fatias[0]?.anexo ?? ea.anexo, ea.receita);
+}
+
 export function decisaoDaAbertura(
   e: EntradaAbertura,
   premissasBase: Premissas = PREMISSAS_PADRAO
 ): DecisaoDaAbertura {
   void premissasBase;
   const ea = entradaAnual(e);
-  const dd = dDASefetivo(ea.anexo, ea.receita);
+  const dd = dDASdaEntrada(ea);
   const respostas = respostasDoMotor(e);
   const resultado = decidir(respostas, {
     ...PARAMETROS_2027,
@@ -674,7 +837,7 @@ export function memoriaDaAbertura(
   const dec = decisaoDaAbertura(e, premissas);
   if (dec.sem_resposta_qual) return [];
   const ea = entradaAnual(e);
-  const dd = dDASefetivo(ea.anexo, ea.receita);
+  const dd = dDASdaEntrada(ea);
   return memoriaDeCalculo({
     /* `saida` saiu: a memória não a lê, e passá-la fazia a verificação de
        propriedade excedente do TypeScript acusar — corretamente */
@@ -703,7 +866,7 @@ export function estudarAbertura(
   e: EntradaAbertura,
   premissasBase: Premissas = PREMISSAS_PADRAO
 ): EstudoAbertura {
-  const premissas = premissasDoSetor(e.setor, premissasBase);
+  const premissas = premissasDoSetor(setorDaEntrada(e), premissasBase);
 
   const cenarios: CenarioAbertura[] = CENARIOS.map((c) => {
     const entrada = entradaAnual(e, c.fator);
@@ -713,6 +876,10 @@ export function estudarAbertura(
       rotulo: c.rotulo,
       receita_anual: entrada.receita,
       anexo: entrada.anexo,
+      anexos: (entrada.atividades ?? [{ anexo: entrada.anexo }])
+        .map((f) => f.anexo)
+        .filter((a, i, todos) => todos.indexOf(a) === i)
+        .sort((a, b) => a - b),
       comparativo,
       menor: comparativo.menor,
     };
@@ -829,7 +996,7 @@ function respostaEm(
 ): { regime: string; decisao: string } | null {
   try {
     const alvo = { ...e, ...patch };
-    const cen = compararRegimes(entradaAnual(alvo), premissasDoSetor(alvo.setor, premissas));
+    const cen = compararRegimes(entradaAnual(alvo), premissasDoSetor(setorDaEntrada(alvo), premissas));
     return {
       regime: cen.menor?.regime ?? "—",
       decisao: decisaoDaAbertura(alvo, premissas).saida,
@@ -1061,6 +1228,22 @@ export function alertasDeAbertura(
   }
   const alto = cenarios.find((c) => c.chave === "alto");
   const base = cenarios.find((c) => c.chave === "base");
+
+  const ats = atividadesInformadas(e);
+  if (ats && ats.length > 1 && base) {
+    const fatias = base.comparativo.entrada.atividades ?? [];
+    alertas.push(
+      `A receita está dividida em ${fatias.length} atividades, cada uma no seu anexo: ` +
+        fatias.map((f) => `${f.rotulo}, ${Math.round(f.share * 100)}% no Anexo ${f.anexo}`).join("; ") +
+        ". A faixa de cada tabela é a da receita da empresa inteira, como no PGDAS. Confirme com o escritório o anexo de cada atividade pelo CNAE e pelo contrato social — é o ponto em que a abertura mais erra."
+    );
+  }
+
+  if (base && base.anexos.includes(4) && base.anexo !== 4) {
+    alertas.push(
+      "Parte da receita é do Anexo IV: a contribuição patronal dessa parte NÃO está no DAS. O estudo a calcula sobre a folha proporcional à receita do Anexo IV; se a folha for separada por atividade, a conta muda."
+    );
+  }
 
   if (base && base.anexo === 4) {
     alertas.push(

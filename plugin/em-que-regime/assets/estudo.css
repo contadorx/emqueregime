@@ -43,3 +43,28 @@
 .eqr-baixar .eqr-btn{display:inline-flex;align-items:center;gap:8px;font-size:15px;padding:10px 18px}
 .eqr-baixar .eqr-meta{margin:0;font-size:13px}
 .eqr a.eqr-btn:not(.eqr-contorno){color:#fff;text-decoration:none}
+/* Atividades, grupos por quem preenche e compartilhamento (13/12/2026) */
+.eqr-grupo{border:0;padding:0;margin:0 0 18px}
+.eqr-grupo legend{font-weight:700;font-size:16px;padding:0;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline}
+.eqr-quem{font-size:12px;font-weight:600;color:var(--eqr-teal);background:var(--eqr-alt);border-radius:999px;padding:2px 10px}
+.eqr-ajuda{font-size:13px;color:var(--eqr-soft);margin:6px 0 0}
+.eqr-ats{display:grid;gap:10px}
+.eqr-at{display:grid;grid-template-columns:minmax(0,1fr) 5.2em 2.6em;gap:6px;background:var(--eqr-alt);border-radius:12px;padding:8px}
+.eqr-at select{grid-column:1/-1}
+.eqr-at input,.eqr-at select{min-height:42px;font-size:15px;padding:8px 10px}
+.eqr-at .eqr-pct input{padding-right:26px}.eqr-at .eqr-pct>span{right:9px}
+.eqr-at button{font:inherit;border:1px solid var(--eqr-rule);background:var(--eqr-card);color:var(--eqr-soft);border-radius:10px;cursor:pointer;min-height:42px}
+.eqr-ats-pe{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;margin-top:8px}
+.eqr-mini{font:inherit;font-size:14px;font-weight:600;background:none;border:0;color:var(--eqr-navy);cursor:pointer;padding:6px 0;text-decoration:underline}
+.eqr-soma-erro{color:var(--eqr-mag);font-weight:600}
+.eqr-partilha{background:var(--eqr-alt);border-radius:12px;padding:12px 14px}
+.eqr-partilha-acoes{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:10px 0 0}
+.eqr-partilha .eqr-btn{font-size:15px;padding:10px 18px;white-space:normal}
+.eqr-link{margin-top:8px;font-size:13px!important;min-height:40px!important}
+.eqr-compartilhado{background:var(--eqr-magsoft);border-radius:12px;padding:10px 12px;font-size:14px;margin:0 0 14px}
+/* Manifestação de interesse na pesquisa */
+.eqr-adesao{max-width:640px}
+.eqr-isca{position:absolute!important;left:-9999px!important;width:1px;height:1px;overflow:hidden}
+.eqr-duas{display:grid;grid-template-columns:minmax(0,1fr) 6em;gap:10px}
+.eqr-caixinha{display:flex!important;gap:10px;align-items:flex-start;font-weight:400!important;font-size:14px!important;margin-top:14px!important}
+.eqr-caixinha input{width:20px;min-height:20px;height:20px;margin-top:2px;flex:0 0 auto}
