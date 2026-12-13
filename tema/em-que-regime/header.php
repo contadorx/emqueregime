@@ -25,6 +25,7 @@ if (has_nav_menu('principal')) {
 }
 ?>
 </nav>
+<form class="busca-topo" role="search" method="get" action="<?php echo esc_url(home_url('/')); ?>"><label class="screen-reader-text" for="busca-topo">Buscar no site</label><input id="busca-topo" type="search" name="s" placeholder="Buscar" value="<?php echo esc_attr(get_search_query()); ?>"><button type="submit" aria-label="Buscar"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg></button></form>
 <a class="btn claro" href="<?php echo esc_url(home_url('/entrar/')); ?>" style="padding:9px 18px;min-height:40px">Entrar</a>
 </div></header>
 <main id="conteudo">

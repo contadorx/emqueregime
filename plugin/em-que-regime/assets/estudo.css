@@ -5,7 +5,7 @@
 .eqr-estudo{display:grid;gap:26px;grid-template-columns:minmax(0,340px) minmax(0,1fr);align-items:start}
 @media(max-width:860px){.eqr-estudo{grid-template-columns:minmax(0,1fr)}.eqr-estudo>form{order:2}}
 .eqr-form label{display:block;font-size:14px;font-weight:600;margin:12px 0 4px}
-.eqr input,.eqr select{width:100%;font:inherit;font-size:16px;padding:10px 12px;border:1px solid var(--eqr-rule);border-radius:10px;background:var(--eqr-card);color:var(--eqr-ink)}
+.eqr input,.eqr select{width:100%;min-height:48px;font:inherit;font-size:16px;padding:10px 14px;border:1.5px solid var(--eqr-rule);border-radius:12px;background:var(--eqr-card);color:var(--eqr-ink)}
 .eqr-seg{display:flex;flex-wrap:wrap;gap:6px}
 .eqr-seg button,.eqr-abas button{flex:1 1 auto;font:inherit;font-size:14px;padding:9px 12px;border:1px solid var(--eqr-rule);background:var(--eqr-card);color:var(--eqr-ink);border-radius:10px;cursor:pointer;min-height:40px}
 .eqr-abas{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 14px}.eqr-abas button{flex:0 1 auto;border-radius:999px}
@@ -28,3 +28,11 @@
 .eqr-contorno{background:transparent;color:inherit;border:1.5px solid currentColor}
 .eqr-acoes{margin-top:18px}
 @media(max-width:600px){.eqr-linha{grid-template-columns:minmax(0,1fr) max-content}.eqr-linha .eqr-trilho{grid-column:1/-1;order:3}}
+
+/* Valores com máscara no estudo */
+.eqr .eqr-moeda{position:relative}
+.eqr .eqr-moeda>span{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--eqr-soft,#4f5b70);font-size:15px;pointer-events:none}
+.eqr .eqr-moeda input{padding-left:42px;text-align:right;font-variant-numeric:tabular-nums}
+.eqr .eqr-pct{position:relative}
+.eqr .eqr-pct>span{position:absolute;right:14px;top:50%;transform:translateY(-50%);color:var(--eqr-soft,#4f5b70);pointer-events:none}
+.eqr .eqr-pct input{padding-right:34px;text-align:right;font-variant-numeric:tabular-nums}

@@ -56,11 +56,11 @@ final class EmQueRegime_Estudo {
     <select id="eqr-setor" data-k="setor">
       <option value="servicos">Serviços</option><option value="comercio">Comércio</option><option value="industria">Indústria</option><option value="transporte_carga">Transporte de carga</option><option value="construcao">Construção</option>
     </select>
-    <label for="eqr-receita">Faturamento previsto por mês (R$)</label><input id="eqr-receita" data-k="receita" type="number" inputmode="numeric" min="1000" step="1000">
-    <label for="eqr-folha">Folha de salários por mês (R$)</label><input id="eqr-folha" data-k="folha" type="number" inputmode="numeric" min="0" step="500">
-    <label for="eqr-prolabore">Pró-labore dos sócios por mês (R$)</label><input id="eqr-prolabore" data-k="prolabore" type="number" inputmode="numeric" min="0" step="500">
-    <label for="eqr-compras">Compras que geram crédito (% da receita)</label><input id="eqr-compras" data-k="compras" type="number" min="0" max="90" step="5">
-    <label for="eqr-pj">Vendas para empresas (% da receita)</label><input id="eqr-pj" data-k="pj" type="number" min="0" max="100" step="5">
+    <label for="eqr-receita">Faturamento previsto por mês</label><div class="eqr-moeda"><span>R$</span><input id="eqr-receita" data-k="receita" data-mascara="moeda" type="text" inputmode="numeric" autocomplete="off"></div>
+    <label for="eqr-folha">Folha de salários por mês</label><div class="eqr-moeda"><span>R$</span><input id="eqr-folha" data-k="folha" data-mascara="moeda" type="text" inputmode="numeric" autocomplete="off"></div>
+    <label for="eqr-prolabore">Pró-labore dos sócios por mês</label><div class="eqr-moeda"><span>R$</span><input id="eqr-prolabore" data-k="prolabore" data-mascara="moeda" type="text" inputmode="numeric" autocomplete="off"></div>
+    <label for="eqr-compras">Compras que geram crédito (da receita)</label><div class="eqr-pct"><input id="eqr-compras" data-k="compras" data-mascara="pct" data-max="90" type="text" inputmode="numeric" autocomplete="off"><span>%</span></div>
+    <label for="eqr-pj">Vendas para empresas (da receita)</label><div class="eqr-pct"><input id="eqr-pj" data-k="pj" data-mascara="pct" data-max="100" type="text" inputmode="numeric" autocomplete="off"><span>%</span></div>
     <label>Dessas empresas, quantas aproveitam crédito de IBS/CBS?</label>
     <div class="eqr-seg" data-seg="qual"><button type="button" data-v="nr">Não sei</button><button type="button" data-v="0">Nenhuma</button><button type="button" data-v=".25">Poucas</button><button type="button" data-v=".5">Metade</button><button type="button" data-v=".75">A maioria</button><button type="button" data-v="1">Todas</button></div>
     <label>Consegue renegociar preço com os clientes?</label>

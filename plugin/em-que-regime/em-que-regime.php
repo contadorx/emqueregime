@@ -4,7 +4,7 @@
  * Description: Estudo de abertura do Em que regime (shortcodes [emqueregime_estudo] e [emqueregime_exemplo]) e o registro da pesquisa de mestrado nas cinco etapas do protocolo. O cálculo roda no navegador; nenhuma regra fiscal em PHP.
  * Plugin URI: https://github.com/contadorx/emqueregime
  * Author: Leandro Batista de Oliveira
- * Version: 0.1.1
+ * Version: 0.1.2
  * Requires PHP: 8.0
  * License: MIT
  * License URI: https://opensource.org/licenses/MIT
@@ -33,7 +33,7 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-define('EQR_VERSAO', '0.1.1');
+define('EQR_VERSAO', '0.1.2');
 define('EQR_DIR', plugin_dir_path(__FILE__));
 
 require_once EQR_DIR . 'inc/class-schema.php';

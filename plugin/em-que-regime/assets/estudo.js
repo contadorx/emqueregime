@@ -5,6 +5,19 @@
   if (!M) return;
   var brl = function (v) { return "R$ " + Math.round(v).toLocaleString("pt-BR"); };
   var pct = function (v) { return (v * 100).toLocaleString("pt-BR", { maximumFractionDigits: 1 }) + "%"; };
+  /* Máscaras: valores em reais com milhar e centavos (40.000,00) e percentuais inteiros. */
+  var moeda = function (n) { return (+n || 0).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }); };
+  var digitos = function (s) { return String(s).replace(/\D/g, ""); };
+  function lerCampo(c) {
+    if (c.dataset.mascara === "moeda") { var d = digitos(c.value); return d ? +d / 100 : 0; }
+    if (c.dataset.mascara === "pct") { var p = +digitos(c.value) || 0; var mx = +c.dataset.max || 100; return Math.min(p, mx); }
+    return c.value;
+  }
+  function mostrarCampo(c, val) {
+    if (c.dataset.mascara === "moeda") c.value = moeda(val);
+    else if (c.dataset.mascara === "pct") c.value = String(Math.round(+val || 0));
+    else c.value = val;
+  }
   var esc = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
   var nomes = { simples_puro: "Simples por dentro", simples_hibrido: "Simples por fora", presumido: "Lucro Presumido", real: "Lucro Real" };
   var sai = function (s) { return (M.SAIDAS[s] && M.SAIDAS[s].titulo) || s; };
@@ -53,7 +66,7 @@
     var v = Object.assign({}, EXEMPLO), cen = "base";
     var campos = raiz.querySelectorAll("[data-k]");
     function seg(nome, val) { raiz.querySelectorAll('[data-seg="' + nome + '"] button').forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.v === val); }); }
-    function escrever() { campos.forEach(function (c) { c.value = v[c.dataset.k]; }); seg("qual", v.qual); seg("preco", v.preco); }
+    function escrever() { campos.forEach(function (c) { mostrarCampo(c, v[c.dataset.k]); }); seg("qual", v.qual); seg("preco", v.preco); }
     function calc() {
       var r;
       try { r = M.estudarAbertura(entrada(v)); } catch (err) { q(raiz, "[data-eqr-ver]").textContent = "Confira os números: o estudo não fechou com estes dados."; return; }
@@ -70,13 +83,22 @@
         b.push('<div class="eqr-bloco"><b>Ponto de virada.</b> ' + esc(M.fraseDaVirada(x).replace(/\bS([123])\b/g, function (m, n) { return "“" + sai("S" + n).toLowerCase() + "”"; })) + "</div>");
       });
       (r.alertas || []).forEach(function (a) { b.push('<div class="eqr-bloco eqr-alerta">' + esc(a) + "</div>"); });
-      q(raiz, "[data-eqr-blk]").innerHTML = b.join("");
+      q(raiz, "[data-eqr-blk]").innerHTML = b.join("").replace(/(\d)\.(\d+)×/g, "$1,$2×");
       q(raiz, "[data-eqr-mem]").innerHTML = "<tr><th>Passo</th><th>Conta</th><th>Resultado</th></tr>" + (r.memoria || []).map(function (p) {
         return "<tr><td>" + esc(p.passo) + "</td><td>" + esc(p.substituicao) + "</td><td>" + esc(p.resultado) + "</td></tr>";
       }).join("");
     }
     q(raiz, "[data-eqr-aliq]").textContent = pct(M.PARAMETROS_2027.aliquota);
-    raiz.querySelector("form").addEventListener("input", function () { campos.forEach(function (c) { v[c.dataset.k] = c.value; }); calc(); });
+    raiz.querySelector("form").addEventListener("input", function (e) {
+      var alvo = e.target;
+      if (alvo && alvo.dataset && alvo.dataset.mascara) {
+        var val = lerCampo(alvo);
+        mostrarCampo(alvo, val);
+        try { alvo.setSelectionRange(alvo.value.length, alvo.value.length); } catch (x) {}
+      }
+      campos.forEach(function (c) { v[c.dataset.k] = lerCampo(c); });
+      calc();
+    });
     raiz.addEventListener("click", function (e) {
       var b = e.target.closest("button");
       if (!b) return;

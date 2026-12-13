@@ -7,7 +7,9 @@ $rapida = eqrt_id_tag_rapida();
 <section class="band escuro"><div class="in">
 <span class="rot">Notícias e guias</span><h1>A reforma e a abertura de empresas, explicadas com números</h1>
 <p class="lead">Guias completos para estudar e respostas rápidas para consultar no meio do atendimento.</p>
-<form role="search" method="get" action="<?php echo esc_url(home_url('/')); ?>" style="display:flex;gap:8px;max-width:560px;flex-wrap:wrap"><label class="screen-reader-text" for="q">Buscar</label><input id="q" name="s" placeholder="Busque: fator R, anexo V, crédito, janela…" style="flex:1 1 240px"><button class="btn">Buscar</button></form>
+<?php $news = eqrt_sc('[caderno_newsletter botao="Assinar" origem="noticias" aceite="Quero receber a newsletter do Em que regime por e-mail. Posso sair quando quiser, com um clique em qualquer e-mail."]'); if ($news) : ?>
+<div class="news-topo"><b>Receba os guias por e-mail</b><p>Uma vez por semana: o que mudou para quem abre empresa e um caso resolvido com números.</p><?php echo $news; ?></div>
+<?php endif; ?>
 </div></section>
 <section class="band"><div class="in">
 <?php if ($destaque) : $a = eqrt_assunto_do_post($destaque); ?>

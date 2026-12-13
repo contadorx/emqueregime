@@ -11,7 +11,7 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-define('EQRT_VERSAO', '0.1.1');
+define('EQRT_VERSAO', '0.1.2');
 require_once __DIR__ . '/inc/capas.php';
 require_once __DIR__ . '/inc/montar-site.php';
 

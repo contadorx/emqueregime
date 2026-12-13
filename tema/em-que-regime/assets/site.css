@@ -114,14 +114,43 @@ footer .grade{gap:20px}footer b{color:#fff;display:block;margin-bottom:6px}foote
 .para-levar{background:var(--alt);border-radius:16px;padding:18px 22px;margin:20px 0}
 .wp-block-image{margin:20px 0}
 .aviso{background:var(--magsoft);border-radius:12px;padding:12px 16px}
-/* Formulários do Caderno Newsletter dentro do tema */
-.cn-form{max-width:560px}
-.cn-form .cn-campos{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr))}
-.cn-form label{display:block;font-size:14px;font-weight:600;margin-bottom:4px}
-.cn-form input[type=email],.cn-form input[type=text]{width:100%;font:16px "Red Hat Text",sans-serif;padding:10px 12px;border:1px solid var(--rule);border-radius:10px;background:var(--card);color:var(--ink)}
-.cn-form button,.cn-form input[type=submit]{background:var(--mag);color:#fff;border:0;border-radius:999px;padding:12px 22px;font:600 15px "Red Hat Text",sans-serif;cursor:pointer;min-height:44px;margin-top:10px}
-.cn-form .cn-consentimento{display:flex;gap:8px;align-items:flex-start;font-size:13px;color:var(--soft);margin-top:10px}
-.cn-form .cn-consentimento input{margin-top:3px}
+/* Formulários: campos arredondados, foco visível e caixa de aceite na mesma linha do texto */
+input,select,textarea{min-height:48px;border-radius:12px;border:1.5px solid var(--rule);transition:border-color .15s,box-shadow .15s}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--navy);box-shadow:0 0 0 3px light-dark(rgba(11,31,75,.18),rgba(185,198,228,.35))}
+input[type=checkbox],input[type=radio]{width:20px;height:20px;min-height:0;padding:0;flex:none;margin:1px 0 0;accent-color:var(--mag);cursor:pointer}
+body .cn-form{max-width:640px}
+body .cn-form .cn-campos{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end}
+body .cn-form .cn-campo{flex:1 1 13rem;margin:0}
+body .cn-form .cn-campo-botao{flex:0 0 auto}
+body .cn-form label{display:block;font-size:14px;font-weight:600;margin:0 0 6px}
+body .cn-form input[type=email],body .cn-form input[type=text]{width:100%;min-height:50px;font:16px "Red Hat Text",sans-serif;padding:12px 16px;border:1.5px solid var(--rule);border-radius:14px;background:var(--card);color:var(--ink)}
+body .cn-form input[type=email]:focus,body .cn-form input[type=text]:focus{outline:none;border-color:var(--navy);box-shadow:0 0 0 3px light-dark(rgba(11,31,75,.18),rgba(185,198,228,.35))}
+body .cn-form .cn-botao,body .cn-form button,body .cn-form input[type=submit]{background:var(--mag);color:#fff;border:0;border-radius:999px;padding:13px 26px;font:600 15px "Red Hat Text",sans-serif;cursor:pointer;min-height:50px;margin:0}
+body .cn-form .cn-consentimento{margin:14px 0 0;font-size:13.5px;line-height:1.5;color:var(--soft)}
+body .cn-form .cn-consentimento label{display:flex;gap:10px;align-items:flex-start;font-weight:400;font-size:inherit;margin:0;cursor:pointer}
+body .cn-form .cn-consentimento input{margin:1px 0 0}
+body .cn-form .cn-msg-ok{border-radius:12px;background:var(--magsoft);color:var(--ink)}
+body .cn-form .cn-msg-erro{border-radius:0 12px 12px 0}
+@media(max-width:480px){body .cn-form .cn-campo-botao,body .cn-form .cn-botao{width:100%}}
+/* Newsletter sobre a faixa azul (Notícias e guias) */
+.escuro .cn-form label{color:#fff}
+.escuro .cn-form .cn-opcional{color:#b9c4dd}
+.escuro .cn-form .cn-consentimento{color:#cfd7ea}
+.escuro .cn-form input[type=email],.escuro .cn-form input[type=text]{background:#fff;color:#101828;border-color:transparent}
+.news-topo{margin-top:22px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:18px;padding:18px 20px;max-width:720px}
+.news-topo>b{display:block;font:700 17px "Red Hat Display",sans-serif;margin-bottom:2px}
+.news-topo>p{margin:0 0 4px;color:#cfd7ea;font-size:14.5px}
+/* Busca no menu de cima */
+header .busca-topo{display:flex;align-items:center;gap:2px;background:rgba(255,255,255,.12);border-radius:999px;padding:3px 4px 3px 14px;transition:background .15s,box-shadow .15s}
+header .busca-topo:focus-within{background:rgba(255,255,255,.2);box-shadow:0 0 0 2px var(--mag)}
+header .busca-topo input{width:6.5em;min-height:36px;padding:6px 2px;border:0;border-radius:0;background:transparent;color:#fff;font-size:15px;box-shadow:none;transition:width .2s}
+header .busca-topo input::placeholder{color:rgba(255,255,255,.72)}
+header .busca-topo input:focus{box-shadow:none}
+header .busca-topo input::-webkit-search-cancel-button{filter:invert(1)}
+header .busca-topo button{flex:none;width:36px;height:36px;display:grid;place-items:center;border:0;border-radius:50%;background:transparent;color:#fff;cursor:pointer}
+header .busca-topo button:hover{background:rgba(255,255,255,.14)}
+@media(max-width:1100px){header .in{gap:10px 16px}nav{gap:4px 14px}}
+@media(max-width:760px){header .busca-topo{margin-left:auto;padding:3px}header .busca-topo input{width:0;padding:0;transition:width .2s,padding .2s}header .busca-topo:focus-within input,header .busca-topo.aberta input{width:8.5em;padding:6px 4px 6px 10px}}
 .eqr-barras+.eqr-meta{margin-top:10px}
 
 /* Webinars: sem sessão com inscrição aberta, a agenda não mostra o aviso; a programação fica no texto da página. */
