@@ -123,3 +123,6 @@ footer .grade{gap:20px}footer b{color:#fff;display:block;margin-bottom:6px}foote
 .cn-form .cn-consentimento{display:flex;gap:8px;align-items:flex-start;font-size:13px;color:var(--soft);margin-top:10px}
 .cn-form .cn-consentimento input{margin-top:3px}
 .eqr-barras+.eqr-meta{margin-top:10px}
+
+/* Webinars: sem sessão com inscrição aberta, a agenda não mostra o aviso; a programação fica no texto da página. */
+.cw-agenda .cw-aviso{display:none}
