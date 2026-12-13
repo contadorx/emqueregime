@@ -155,3 +155,13 @@ function eqrt_menu_padrao(): void {
         echo '<a href="' . esc_url(home_url($url)) . '"' . $aria . '>' . esc_html($nome) . '</a>';
     }
 }
+
+/* Ícone do site: usa o "Ícone do site" do WordPress; sem ele, o ícone do tema. */
+add_action('wp_head', function () {
+    if (has_site_icon()) return;
+    $u = get_template_directory_uri() . '/assets/icone/';
+    echo '<link rel="icon" href="' . esc_url($u . 'favicon.ico') . '" sizes="any">' . "\n";
+    echo '<link rel="icon" href="' . esc_url($u . 'icone.svg') . '" type="image/svg+xml">' . "\n";
+    echo '<link rel="apple-touch-icon" href="' . esc_url($u . 'icone-180.png') . '">' . "\n";
+});
+
