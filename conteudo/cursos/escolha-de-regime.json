@@ -1,0 +1,149 @@
+{
+ "curso": 38,
+ "modulos": [
+  {
+   "id": "m1",
+   "titulo": "Módulo 1 · O novo mapa dos tributos",
+   "aulas": [
+    {
+     "titulo": "1.1 O que muda em 2027 e até 2033",
+     "id": 43,
+     "duracao": "12 min",
+     "html": "<p><strong>Rascunho para elaborar.</strong></p>\n<p><strong>Objetivo:</strong> Entender a transição da reforma do consumo e o que vale em cada ano.</p>\n<h2>Tópicos</h2>\n<ul><li>CBS, IBS e Imposto Seletivo: quem cobra e sobre o quê</li><li>2027: CBS de 10,4% e IBS de 0,1%; fim do PIS e da Cofins</li><li>2029 a 2032: a troca gradual de ICMS e ISS; 2033: o modelo completo</li><li>O que continua igual para o Simples</li></ul>\n<h2>Tarefa</h2>\n<p>Montar a linha do tempo 2027–2033 para usar com clientes.</p>\n<h2>Material</h2>\n<p>Linha do tempo da reforma (PDF).</p>\n<h2>Vídeo</h2>\n<p>A gravar (cerca de 12 min).</p>"
+    },
+    {
+     "titulo": "1.2 Como funciona o crédito",
+     "id": null,
+     "duracao": "15 min",
+     "html": "<p><strong>Rascunho para elaborar.</strong></p>\n<p><strong>Objetivo:</strong> Entender a não cumulatividade na prática: o que vira crédito e o que não vira.</p>\n<h2>Tópicos</h2>\n<ul><li>Débito na venda, crédito na compra: a conta mensal</li><li>O que gera crédito e o que não gera (folha, uso pessoal)</li><li>O crédito de quem compra do Simples: por dentro e por fora</li><li>Exemplo com uma nota de R$ 10.000</li></ul>\n<h2>Tarefa</h2>\n<p>Calcular o crédito de três notas de compra de um cliente do escritório.</p>\n<h2>Material</h2>\n<p>Exercício de crédito (planilha).</p>\n<h2>Vídeo</h2>\n<p>A gravar (cerca de 15 min).</p>"
+    },
+    {
+     "titulo": "1.3 Alíquotas, nota fiscal e apuração",
+     "id": null,
+     "duracao": "12 min",
+     "html": "<p><strong>Rascunho para elaborar.</strong></p>\n<p><strong>Objetivo:</strong> Saber de onde vêm os números de 2027 e como a obrigação acessória muda.</p>\n<h2>Tópicos</h2>\n<ul><li>Alíquota de referência: cálculo do TCU e resolução do Senado</li><li>NFS-e nacional e destaque de CBS e IBS</li><li>Apuração assistida e prazo de ajuste</li><li>Split payment: o que é e quando chega</li></ul>\n<h2>Tarefa</h2>\n<p>Conferir se o emissor de notas dos clientes já destaca CBS e IBS.</p>\n<h2>Material</h2>\n<p>Checklist de notas e sistemas (PDF).</p>\n<h2>Vídeo</h2>\n<p>A gravar (cerca de 12 min).</p>"
+    }
+   ]
+  },
+  {
+   "id": "m2",
+   "titulo": "Módulo 2 · Os regimes na abertura",
+   "aulas": [
+    {
+     "titulo": "2.1 Simples Nacional: anexos, faixas e limites",
+     "id": null,
+     "duracao": "15 min",
+     "html": "<p><strong>Rascunho para elaborar.</strong></p>\n<p><strong>Objetivo:</strong> Ler a tabela do Simples e saber o que sai do DAS acima do sublimite.</p>\n<h2>Tópicos</h2>\n<ul><li>Os anexos de 2027 e como a atividade define o anexo</li><li>Faixas, alíquota nominal e parcela a deduzir</li><li>Limite de R$ 4,8 milhões e sublimite de R$ 3,6 milhões</li><li>Monofásicos e substituição tributária</li></ul>\n<h2>Tarefa</h2>\n<p>Calcular a alíquota efetiva de dois clientes em faixas diferentes.</p>\n<h2>Material</h2>\n<p>Tabela do Simples comentada (PDF).</p>\n<h2>Vídeo</h2>\n<p>A gravar (cerca de 15 min).</p>"
+    },
+    {
+     "titulo": "2.2 Fator R e pró-labore",
+     "id": 49,
+     "duracao": "15 min",
+     "html": "<p><strong>Rascunho para elaborar.</strong></p>\n<p><strong>Objetivo:</strong> Decidir o anexo do serviço com a folha certa.</p>\n<h2>Tópicos</h2>\n<ul><li>Fator R: folha de 12 meses ÷ receita de 12 meses; 28% é a linha</li><li>O que entra na folha: salários, pró-labore, INSS patronal e FGTS</li><li>Quando subir o pró-labore compensa e quando não</li><li>Como o Simples por fora muda essa conta</li></ul>\n<h2>Tarefa</h2>\n<p>Conferir o fator R dos clientes de serviço que abriram empresa no último ano.</p>\n<h2>Material</h2>\n<p>Planilha do fator R.</p>\n<h2>Vídeo</h2>\n<p>A gravar (cerca de 15 min).</p>"
+    },
+    {
+     "titulo": "2.3 Lucro Presumido com a CBS",
+     "id": null,
+     "duracao": "12 min",
+     "html": "<p><strong>Rascunho para elaborar.</strong></p>\n<p><strong>Objetivo:</strong> Ver quem ganha e quem perde no Presumido quando o PIS e a Cofins viram CBS.</p>\n<h2>Tópicos</h2>\n<ul><li>Presunção de lucro para IRPJ e CSLL</li><li>De 3,65% cumulativo para CBS com crédito</li><li>Serviço com muita folha: por que a conta pesa</li><li>Exemplo comparado com o Simples</li></ul>\n<h2>Tarefa</h2>\n<p>Refazer a conta de um cliente do Presumido com a CBS de 2027.</p>\n<h2>Material</h2>\n<p>Exemplo comparado (planilha).</p>\n<h2>Vídeo</h2>\n<p>A gravar (cerca de 12 min).</p>"
+    },
+    {
+     "titulo": "2.4 Lucro Real: quando faz sentido na abertura",
+     "id": null,
+     "duracao": "12 min",
+     "html": "<p><strong>Rascunho para elaborar.</strong></p>\n<p><strong>Objetivo:</strong> Reconhecer os casos em que abrir no Real é a melhor escolha.</p>\n<h2>Tópicos</h2>\n<ul><li>Prejuízo nos primeiros anos: sem lucro, sem imposto sobre o lucro</li><li>Lei do Bem e incentivos a pesquisa e desenvolvimento</li><li>Empresas que vão receber investimento ou vender para grandes companhias</li><li>Custo de cumprir as obrigações do Real</li></ul>\n<h2>Tarefa</h2>\n<p>Identificar, na carteira, uma abertura que poderia ter ido para o Real.</p>\n<h2>Material</h2>\n<p>Roteiro de análise do Lucro Real (PDF).</p>\n<h2>Vídeo</h2>\n<p>A gravar (cerca de 12 min).</p>"
+    },
+    {
+     "titulo": "2.5 Simples por dentro ou por fora",
+     "id": null,
+     "duracao": "15 min",
+     "html": "<p><strong>Rascunho para elaborar.</strong></p>\n<p><strong>Objetivo:</strong> Decidir onde a empresa do Simples paga o IBS e a CBS.</p>\n<h2>Tópicos</h2>\n<ul><li>O crédito que o cliente aproveita nas duas formas</li><li>Quem vende para consumidor final e quem vende para empresas</li><li>Janelas de setembro e março; cancelamento; abertura</li><li>O caso da indústria que perdia preço no supermercado</li></ul>\n<h2>Tarefa</h2>\n<p>Aplicar as quatro perguntas de decisão em um cliente que vende para empresas.</p>\n<h2>Material</h2>\n<p>Quadro de decisão (PDF).</p>\n<h2>Vídeo</h2>\n<p>A gravar (cerca de 15 min).</p>"
+    }
+   ]
+  },
+  {
+   "id": "m3",
+   "titulo": "Módulo 3 · A reunião de abertura",
+   "aulas": [
+    {
+     "titulo": "3.1 Antes da reunião: o formulário do negócio",
+     "id": null,
+     "duracao": "10 min",
+     "html": "<p><strong>Rascunho para elaborar.</strong></p>\n<p><strong>Objetivo:</strong> Chegar à reunião com informação de qualidade, que é o que mais falta.</p>\n<h2>Tópicos</h2>\n<ul><li>O que perguntar antes: atividade, clientes, contratos, planos</li><li>Faturamento previsto e um número pessimista</li><li>Retirada dos sócios: pró-labore e lucro</li><li>Compras de outras empresas</li></ul>\n<h2>Tarefa</h2>\n<p>Mandar o formulário para a próxima abertura do escritório.</p>\n<h2>Material</h2>\n<p>Formulário do negócio (DOCX e formulário on-line).</p>\n<h2>Vídeo</h2>\n<p>A gravar (cerca de 10 min).</p>"
+    },
+    {
+     "titulo": "3.2 As cinco perguntas antes do CNPJ",
+     "id": 45,
+     "duracao": "15 min",
+     "html": "<p><strong>Rascunho para elaborar.</strong></p>\n<p><strong>Objetivo:</strong> Conduzir a reunião com o fundador com um roteiro fixo.</p>\n<h2>Tópicos</h2>\n<ul><li>Para quem a empresa vende</li><li>Quanto deve faturar, em três faixas</li><li>Quanto vai gastar com folha e pró-labore</li><li>Qual é a atividade e quanto compra de outras empresas</li></ul>\n<h2>Tarefa</h2>\n<p>Usar o roteiro na próxima reunião de abertura.</p>\n<h2>Material</h2>\n<p>Roteiro da reunião de abertura (PDF).</p>\n<h2>Vídeo</h2>\n<p>A gravar (cerca de 15 min).</p>"
+    },
+    {
+     "titulo": "3.3 Atividade e CNAE: o serviço que a empresa realmente presta",
+     "id": null,
+     "duracao": "12 min",
+     "html": "<p><strong>Rascunho para elaborar.</strong></p>\n<p><strong>Objetivo:</strong> Evitar o erro de anexo mais comum na abertura.</p>\n<h2>Tópicos</h2>\n<ul><li>A atividade define o anexo e a presunção</li><li>O serviço “glamourizado” na nota: treinamento vendido como consultoria</li><li>Atividades futuras que mudam o anexo depois</li><li>Como conferir antes do pedido</li></ul>\n<h2>Tarefa</h2>\n<p>Revisar o CNAE de três clientes de serviço.</p>\n<h2>Material</h2>\n<p>Guia de conferência de CNAE (PDF).</p>\n<h2>Vídeo</h2>\n<p>A gravar (cerca de 12 min).</p>"
+    },
+    {
+     "titulo": "3.4 Tipo societário e porte",
+     "id": null,
+     "duracao": "10 min",
+     "html": "<p><strong>Rascunho para elaborar.</strong></p>\n<p><strong>Objetivo:</strong> Resolver na mesma reunião as decisões que andam com o regime.</p>\n<h2>Tópicos</h2>\n<ul><li>Sociedade limitada unipessoal ou com sócios: risco e patrimônio</li><li>Microempresa e empresa de pequeno porte</li><li>Capital social e contrato</li><li>O que o fundador precisa entender antes de assinar</li></ul>\n<h2>Tarefa</h2>\n<p>Montar o resumo das três decisões (regime, tipo, porte) de um caso.</p>\n<h2>Material</h2>\n<p>Quadro de decisões da abertura (PDF).</p>\n<h2>Vídeo</h2>\n<p>A gravar (cerca de 10 min).</p>"
+    }
+   ]
+  },
+  {
+   "id": "m4",
+   "titulo": "Módulo 4 · O estudo de abertura na prática",
+   "aulas": [
+    {
+     "titulo": "4.1 Três faixas de faturamento e o ponto de virada",
+     "id": 47,
+     "duracao": "15 min",
+     "html": "<p><strong>Rascunho para elaborar.</strong></p>\n<p><strong>Objetivo:</strong> Ler a carga de cada regime e achar o ponto em que a escolha muda.</p>\n<h2>Tópicos</h2>\n<ul><li>Por que a previsão costuma vir alta</li><li>40% abaixo, o previsto e 50% acima</li><li>Carga em reais e em percentual da receita</li><li>O ponto de virada e o que ele pede de revisão</li></ul>\n<h2>Tarefa</h2>\n<p>Fazer um estudo de abertura com um caso do escritório, sem identificar o cliente.</p>\n<h2>Material</h2>\n<p>Estudo de abertura do site e a planilha da base de cálculo.</p>\n<h2>Vídeo</h2>\n<p>A gravar (cerca de 15 min).</p>"
+    },
+    {
+     "titulo": "4.2 O crédito do cliente e o preço",
+     "id": 51,
+     "duracao": "12 min",
+     "html": "<p><strong>Rascunho para elaborar.</strong></p>\n<p><strong>Objetivo:</strong> Explicar ao fundador por que o regime entra na negociação de preço.</p>\n<h2>Tópicos</h2>\n<ul><li>Crédito por dentro: limitado ao IBS e à CBS dentro do DAS</li><li>Crédito por fora: o valor destacado na nota</li><li>Repasse ao preço e o que o comprador recupera</li><li>Pensar como o comprador</li></ul>\n<h2>Tarefa</h2>\n<p>Listar os clientes do escritório que vendem para empresas do regime regular.</p>\n<h2>Material</h2>\n<p>Exemplo de conta (planilha).</p>\n<h2>Vídeo</h2>\n<p>A gravar (cerca de 12 min).</p>"
+    },
+    {
+     "titulo": "4.3 Casos completos",
+     "id": null,
+     "duracao": "20 min",
+     "html": "<p><strong>Rascunho para elaborar.</strong></p>\n<p><strong>Objetivo:</strong> Ver o estudo do começo ao fim em quatro negócios diferentes.</p>\n<h2>Tópicos</h2>\n<ul><li>Serviço vendido a empresas</li><li>Comércio que vende ao consumidor final</li><li>Indústria com substituição tributária</li><li>Empresa de tecnologia com investimento</li></ul>\n<h2>Tarefa</h2>\n<p>Escolher um dos casos e refazer a conta com outro faturamento.</p>\n<h2>Material</h2>\n<p>Os quatro estudos em Excel.</p>\n<h2>Vídeo</h2>\n<p>A gravar (cerca de 20 min).</p>"
+    },
+    {
+     "titulo": "4.4 Como explicar o resultado ao fundador",
+     "id": null,
+     "duracao": "12 min",
+     "html": "<p><strong>Rascunho para elaborar.</strong></p>\n<p><strong>Objetivo:</strong> Apresentar o estudo em 45 minutos e sair com a decisão entendida.</p>\n<h2>Tópicos</h2>\n<ul><li>Começar pela pergunta do fundador, não pela tabela</li><li>Os três números que ele precisa guardar</li><li>Como falar de incerteza sem assustar</li><li>O que fica por escrito</li></ul>\n<h2>Tarefa</h2>\n<p>Gravar ou ensaiar a explicação de um estudo em 5 minutos.</p>\n<h2>Material</h2>\n<p>Roteiro de apresentação (PDF).</p>\n<h2>Vídeo</h2>\n<p>A gravar (cerca de 12 min).</p>"
+    }
+   ]
+  },
+  {
+   "id": "m5",
+   "titulo": "Módulo 5 · Decisão, registro e revisão",
+   "aulas": [
+    {
+     "titulo": "5.1 O termo de decisão",
+     "id": 53,
+     "duracao": "12 min",
+     "html": "<p><strong>Rascunho para elaborar.</strong></p>\n<p><strong>Objetivo:</strong> Deixar a escolha por escrito: regime, premissas, ponto de virada e quando rever.</p>\n<h2>Tópicos</h2>\n<ul><li>O que vai no termo e por quê</li><li>Premissas que o fundador assina</li><li>O ponto de virada em linguagem simples</li><li>Onde guardar e como retomar</li></ul>\n<h2>Tarefa</h2>\n<p>Aplicar o modelo de termo num caso.</p>\n<h2>Material</h2>\n<p>Modelo de termo de decisão (DOCX e PDF).</p>\n<h2>Vídeo</h2>\n<p>A gravar (cerca de 12 min).</p>"
+    },
+    {
+     "titulo": "5.2 Gatilhos de revisão e janelas de opção",
+     "id": null,
+     "duracao": "12 min",
+     "html": "<p><strong>Rascunho para elaborar.</strong></p>\n<p><strong>Objetivo:</strong> Saber quando a escolha volta à mesa e em que prazo dá para mudar.</p>\n<h2>Tópicos</h2>\n<ul><li>Gatilhos: faturamento, folha abaixo de 28%, novo tipo de cliente, nova atividade</li><li>Janelas de setembro e março; cancelamento em novembro e maio</li><li>Abertura: prazo do Simples e opção na inscrição</li><li>A agenda de revisão do escritório</li></ul>\n<h2>Tarefa</h2>\n<p>Montar a agenda de revisão dos clientes abertos no último ano.</p>\n<h2>Material</h2>\n<p>Calendário de opções e revisões (planilha).</p>\n<h2>Vídeo</h2>\n<p>A gravar (cerca de 12 min).</p>"
+    },
+    {
+     "titulo": "5.3 O contador como primeiro profissional de gestão",
+     "id": null,
+     "duracao": "10 min",
+     "html": "<p><strong>Rascunho para elaborar.</strong></p>\n<p><strong>Objetivo:</strong> Usar a abertura para construir uma relação de gestão com o empresário.</p>\n<h2>Tópicos</h2>\n<ul><li>Da abertura burocrática à conversa de gestão</li><li>Como cobrar pelo estudo de abertura</li><li>O que o empresário leva da reunião</li><li>Próximos passos depois do curso</li></ul>\n<h2>Tarefa</h2>\n<p>Escrever a proposta de serviço de estudo de abertura do escritório.</p>\n<h2>Material</h2>\n<p>Modelo de proposta (DOCX).</p>\n<h2>Vídeo</h2>\n<p>A gravar (cerca de 10 min).</p>"
+    }
+   ]
+  }
+ ]
+}
