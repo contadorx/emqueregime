@@ -2,3 +2,7 @@ dist/
 node_modules/
 .DS_Store
 .tmp-testes/
+
+# Roteiros e geradores do curso ficam fora do repositório público
+conteudo/cursos/aulas/
+ferramentas/curso/
