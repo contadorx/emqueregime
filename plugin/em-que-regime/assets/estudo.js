@@ -62,14 +62,100 @@
     desenhar();
   }
 
+  /* Excel com a base de cálculo: SheetJS carregado só no clique; a planilha nasce no navegador. */
+  var XLSX_URL = "https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js";
+  function carregarXlsx() {
+    return new Promise(function (ok, erro) {
+      if (window.XLSX) return ok(window.XLSX);
+      var s = document.createElement("script");
+      s.src = XLSX_URL; s.onload = function () { ok(window.XLSX); }; s.onerror = erro;
+      document.head.appendChild(s);
+    });
+  }
+  var FMT_R = '"R$" #,##0.00', FMT_P = "0.0%";
+  function planilha(X, linhas, larguras, formatos) {
+    var ws = X.utils.aoa_to_sheet(linhas);
+    ws["!cols"] = larguras.map(function (w) { return { wch: w }; });
+    Object.keys(formatos || {}).forEach(function (col) {
+      for (var i = 1; i < linhas.length; i++) {
+        var ref = col + (i + 1);
+        if (ws[ref] && (ws[ref].t === "n" || ws[ref].f)) ws[ref].z = formatos[col];
+      }
+    });
+    return ws;
+  }
+  function baixarExcel(r, v) {
+    return carregarXlsx().then(function (X) {
+      var wb = X.utils.book_new();
+      var hoje = new Date().toLocaleDateString("pt-BR");
+      var setor = { servicos: "Serviços", comercio: "Comércio", industria: "Indústria", transporte: "Transporte de carga", construcao: "Construção" }[v.setor] || v.setor;
+      var resumo = [
+        ["Estudo de abertura — Em que regime", ""],
+        ["Gerado em", hoje],
+        ["Premissa de IBS+CBS (2027)", M.PARAMETROS_2027.aliquota],
+        ["", ""],
+        ["Dados informados", ""],
+        ["Setor", setor],
+        ["Faturamento previsto por mês", +v.receita || 0],
+        ["Folha de salários por mês", +v.folha || 0],
+        ["Pró-labore dos sócios por mês", +v.prolabore || 0],
+        ["Compras que geram crédito (da receita)", (+v.compras || 0) / 100],
+        ["Vendas para empresas (da receita)", (+v.pj || 0) / 100],
+        ["", ""],
+        ["Conclusão", M.conclusaoDaAbertura(r)],
+        ["Recolher IBS e CBS por fora do DAS", sai(r.decisao.saida) + ". " + (r.decisao.resultado.motivo || "").replace(/(\d)\.(\d+)×/g, "$1,$2×")],
+        ["", ""],
+        ["Aviso", "Estudo de apoio à decisão. Não é recomendação: a escolha é do fundador com o seu contador. Fonte do motor: emqueregime.com.br (código aberto, licença MIT)."]
+      ];
+      var ws1 = planilha(X, resumo, [38, 110], {});
+      ["B3"].forEach(function (c) { ws1[c].z = "0.00%"; });
+      ["B7", "B8", "B9"].forEach(function (c) { ws1[c].z = FMT_R; });
+      ["B10", "B11"].forEach(function (c) { ws1[c].z = "0%"; });
+      X.utils.book_append_sheet(wb, ws1, "Resumo");
+
+      var comp = [["Cenário", "Receita anual", "Anexo do Simples", "Regime", "Carga anual", "Carga sobre a receita", "Crédito ao cliente", "Menor carga"]];
+      r.cenarios.forEach(function (c) {
+        c.comparativo.regimes.forEach(function (g) {
+          var lin = comp.length + 1;
+          comp.push([c.rotulo, c.receita_anual, c.anexo, nomes[g.regime] || g.nome, g.total, { f: "E" + lin + "/B" + lin }, g.credito_ao_cliente || 0, g.regime === c.comparativo.menor.regime ? "sim" : ""]);
+        });
+      });
+      X.utils.book_append_sheet(wb, planilha(X, comp, [22, 16, 16, 22, 16, 20, 18, 12], { B: FMT_R, E: FMT_R, F: FMT_P, G: FMT_R }), "Comparativo");
+
+      var base = [["Cenário", "Regime", "Item", "Valor anual", "De onde vem"]];
+      r.cenarios.forEach(function (c) {
+        c.comparativo.regimes.forEach(function (g) {
+          var ini = base.length + 1;
+          (g.composicao || []).forEach(function (it) { base.push([c.rotulo, nomes[g.regime] || g.nome, it.rotulo, it.valor, it.origem || ""]); });
+          var fim = base.length;
+          base.push([c.rotulo, nomes[g.regime] || g.nome, "Total do regime", { f: "SUM(D" + ini + ":D" + fim + ")" }, "Soma dos itens acima (confere com a aba Comparativo)"]);
+          base.push(["", "", "", "", ""]);
+        });
+      });
+      X.utils.book_append_sheet(wb, planilha(X, base, [22, 22, 30, 16, 70], { D: FMT_R }), "Base de cálculo");
+
+      var mem = [["Passo", "Fórmula", "Conta", "Resultado"]].concat((r.memoria || []).map(function (p) { return [p.passo, p.formula || "", p.substituicao || "", p.resultado || ""]; }));
+      X.utils.book_append_sheet(wb, planilha(X, mem, [42, 52, 44, 44], {}), "Memória de cálculo");
+
+      var dec = [["Tema", "Texto"]];
+      if (r.fator_r && r.fator_r.frase) dec.push(["Fator R", r.fator_r.frase]);
+      (r.viradas || []).forEach(function (x) { dec.push(["Ponto de virada", M.fraseDaVirada(x).replace(/\bS([123])\b/g, function (m, n) { return "“" + sai("S" + n).toLowerCase() + "”"; })]); });
+      (r.alertas || []).forEach(function (a) { dec.push(["Alerta", a]); });
+      X.utils.book_append_sheet(wb, planilha(X, dec, [18, 120], {}), "Decisão e alertas");
+
+      X.writeFile(wb, "estudo-de-abertura-" + new Date().toISOString().slice(0, 10) + ".xlsx");
+    });
+  }
+
   function montarEstudo(raiz) {
-    var v = Object.assign({}, EXEMPLO), cen = "base";
+    var v = Object.assign({}, EXEMPLO), cen = "base", ultimo = null;
     var campos = raiz.querySelectorAll("[data-k]");
     function seg(nome, val) { raiz.querySelectorAll('[data-seg="' + nome + '"] button').forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.v === val); }); }
     function escrever() { campos.forEach(function (c) { mostrarCampo(c, v[c.dataset.k]); }); seg("qual", v.qual); seg("preco", v.preco); }
     function calc() {
       var r;
-      try { r = M.estudarAbertura(entrada(v)); } catch (err) { q(raiz, "[data-eqr-ver]").textContent = "Confira os números: o estudo não fechou com estes dados."; return; }
+      try { r = M.estudarAbertura(entrada(v)); } catch (err) { ultimo = null; q(raiz, "[data-eqr-ver]").textContent = "Confira os números: o estudo não fechou com estes dados."; return; }
+      ultimo = r;
       q(raiz, "[data-eqr-ver]").textContent = r.estavel ? "Menor carga nos três cenários: " + nomes[r.recomendado.regime] : "O regime de menor carga muda conforme o faturamento";
       q(raiz, "[data-eqr-concl]").textContent = M.conclusaoDaAbertura(r);
       q(raiz, "[data-eqr-abas]").innerHTML = abas(r, cen);
@@ -105,6 +191,13 @@
       var s = b.closest("[data-seg]");
       if (s) { v[s.dataset.seg] = b.dataset.v; seg(s.dataset.seg, b.dataset.v); calc(); return; }
       if (b.closest("[data-eqr-abas]")) { cen = b.dataset.c; calc(); return; }
+      if (b.hasAttribute("data-eqr-excel")) {
+        if (!ultimo) return;
+        var txt = b.lastChild.textContent; b.disabled = true; b.lastChild.textContent = " Montando a planilha…";
+        baixarExcel(ultimo, v).then(function () { b.disabled = false; b.lastChild.textContent = txt; })
+          .catch(function () { b.disabled = false; b.lastChild.textContent = " Não deu para montar agora. Tente de novo"; });
+        return;
+      }
       if (b.hasAttribute("data-eqr-limpar")) { v = Object.assign({}, EXEMPLO); cen = "base"; escrever(); calc(); }
     });
     escrever(); calc();

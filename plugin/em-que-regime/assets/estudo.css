@@ -36,3 +36,10 @@
 .eqr .eqr-pct{position:relative}
 .eqr .eqr-pct>span{position:absolute;right:14px;top:50%;transform:translateY(-50%);color:var(--eqr-soft,#4f5b70);pointer-events:none}
 .eqr .eqr-pct input{padding-right:34px;text-align:right;font-variant-numeric:tabular-nums}
+/* Botão "Voltar ao exemplo": separado dos botões de escolha e no tamanho dos outros botões */
+.eqr [data-eqr-limpar]{margin-top:20px;font-size:15px;padding:10px 20px;min-height:44px;border-width:1.5px}
+.eqr-form p:has([data-eqr-limpar]){margin:0}
+.eqr-baixar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:18px 0 6px}
+.eqr-baixar .eqr-btn{display:inline-flex;align-items:center;gap:8px;font-size:15px;padding:10px 18px}
+.eqr-baixar .eqr-meta{margin:0;font-size:13px}
+.eqr a.eqr-btn:not(.eqr-contorno){color:#fff;text-decoration:none}

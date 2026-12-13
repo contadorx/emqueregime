@@ -74,6 +74,7 @@ final class EmQueRegime_Estudo {
     <div class="eqr-barras" data-eqr-bar></div>
     <p class="eqr-meta" data-eqr-credito></p>
     <div class="eqr-blocos" data-eqr-blk></div>
+    <p class="eqr-baixar"><button type="button" class="eqr-btn eqr-contorno" data-eqr-excel><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg> Baixar a base de cálculo (Excel)</button><span class="eqr-meta">A planilha é montada no seu navegador: os números não saem daqui.</span></p>
     <details><summary>Memória de cálculo</summary><div class="eqr-scroll"><table data-eqr-mem></table></div></details>
     <p class="eqr-acoes"><a class="eqr-btn" href="<?php echo $entrar; ?>">Salvar e gerar o termo</a></p>
     <p class="eqr-meta">Premissa de IBS+CBS do motor: <span data-eqr-aliq></span>. Não é recomendação: a decisão é do fundador com o seu contador.</p>
