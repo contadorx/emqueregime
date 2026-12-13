@@ -565,7 +565,11 @@ export function estudarFatorR(e: EntradaAbertura, premissas: Premissas): EstudoF
   }
 
   const alvo = receitaAnual * FATOR_R_LIMITE;
-  const falta = Math.max(alvo - folhaAnual, 0);
+  /* menos de um centavo é arredondamento: a folha em 28% exatos (R$ 8.800 de
+     pró-labore numa receita de R$ 60 mil) dava 0,0000000001 de falta e a frase
+     "subir o pró-labore em R$ 0" — achado ao preparar o webinar 2, 13/12/2026 */
+  const faltaBruta = alvo - folhaAnual;
+  const falta = faltaBruta < 0.01 ? 0 : faltaBruta;
 
   if (falta === 0) {
     return {

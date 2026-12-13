@@ -148,6 +148,15 @@ const oficina = {
   ok(!estudarFatorR(soComercio, PREMISSAS_PADRAO).aplicavel, "sem serviço do fator R, não se aplica");
 }
 
+/* folha exatamente em 28% não pode pedir "R$ 0 a mais" */
+{
+  const no28 = { ...oficina, folha_mensal: 8000, prolabore_mensal: 8800 };
+  const fr = estudarFatorR(no28, PREMISSAS_PADRAO);
+  ok(fr.prolabore_extra_mensal === 0 && fr.vale && /já passa/.test(fr.frase), "folha em 28% exatos: fator R já atendido", fr.frase);
+  const legado = { ...ENTRADA_PADRAO, setor: "servicos", receita_mensal: 60000, folha_mensal: 8000, prolabore_mensal: 8800 };
+  ok(/já passa/.test(estudarFatorR(legado, PREMISSAS_PADRAO).frase), "o mesmo sem atividades");
+}
+
 /* ── 4. CPP do Anexo IV proporcional ─────────────────────────────────────── */
 {
   const e = {

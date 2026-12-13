@@ -6,3 +6,6 @@ node_modules/
 # Roteiros e geradores do curso ficam fora do repositório público
 conteudo/cursos/aulas/
 ferramentas/curso/
+
+# Roteiros dos webinars também ficam fora do repositório público
+conteudo/webinars/
