@@ -1,0 +1,8 @@
+{
+  /* Com `lib/motor-hash.ts`, que é o único módulo que toca a plataforma:
+     ele lê motor.manifesto.json do disco para carimbar o estudo com o hash
+     do bundle servido. Exige `npm i -D @types/node`. */
+  "extends": "./tsconfig.json",
+  "compilerOptions": { "types": ["node"], "outDir": "compilado-servidor" },
+  "exclude": []
+}

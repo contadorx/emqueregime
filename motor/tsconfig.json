@@ -1,0 +1,23 @@
+{
+  /* O MOTOR PURO — onze módulos, zero dependência de plataforma.
+     Compila sem @types/node, sem lib DOM e sem nenhum pacote instalado:
+     é essa a propriedade que faz ele rodar no navegador do WordPress sem
+     ser reescrito. `lib/motor-hash.ts` fica fora porque lê o manifesto do
+     disco; use tsconfig.servidor.json para incluí-lo. */
+  "compilerOptions": {
+    "target": "es2020",
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "lib": ["es2020"],
+    "types": [],
+    "strict": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "noFallthroughCasesInSwitch": true,
+    "noImplicitOverride": true,
+    "outDir": "compilado",
+    "declaration": true
+  },
+  "include": ["lib/**/*.ts"],
+  "exclude": ["lib/motor-hash.ts"]
+}
