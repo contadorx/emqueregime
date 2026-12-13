@@ -2,7 +2,7 @@
 
 Site e ferramenta do **emqueregime.com.br**: o estudo de abertura que o contador faz com o fundador antes do CNPJ. Mostra a carga do Simples (por dentro e por fora do DAS), do Presumido e do Real em três cenários de faturamento, o crédito que o cliente empresa aproveita, o fator R e o ponto em que a escolha muda.
 
-É a ferramenta da pesquisa de mestrado profissional "Em que regime nascer" (FEA-USP, seleção 2027). Gratuita e de código aberto, sob a [licença MIT](LICENSE).
+É a ferramenta do projeto de pesquisa de mestrado "Em que regime nascer". O site e a ferramenta não citam a instituição até a aprovação. Gratuita e de código aberto, sob a [licença MIT](LICENSE).
 
 ## O que tem aqui
 
@@ -26,8 +26,9 @@ Site e ferramenta do **emqueregime.com.br**: o estudo de abertura que o contador
    - Caderno Cursos 1.4.4: `/cursos/`. Deixe a venda desligada; os cursos são gratuitos.
    - Caderno Webinar 0.7.0: agenda na página Webinars (`[caderno_webinar_agenda]`).
    - Contatia 0.18.0: divulgação só a escritórios de contabilidade, com saída em um clique. Importa a lista "Escritórios" do Caderno Newsletter.
-4. **Configurações › Links permanentes:** "Nome do post".
-5. Apague o post "Olá, mundo!" e a página de exemplo do WordPress.
+4. **Configurações › Links permanentes:** "Nome do post" (base de categoria `assunto`).
+5. **Editor:** o site usa o plugin Classic Editor (editor clássico para todos). Os blocos "Em resumo", "A conta" e "Para levar" entram pela aba Código, com as classes `resumo`, `conta` (com `<div class="num">`) e `para-levar`.
+6. Apague o post "Olá, mundo!" e a página de exemplo do WordPress.
 
 Para gerar os zips: `bash ferramentas/empacotar.sh` (cria `dist/`).
 
