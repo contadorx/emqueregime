@@ -45,11 +45,13 @@ for (const cred of [0, .2, .4, .6]) {
 /* a folga extra é uma CONSTANTE — 1/(1−a), e não depende do caso.
  *
  * O valor literal mudou em 03/12/2026 com a alíquota de trabalho (8,8% → 11,3%,
- * TCU Acórdão 2933/2026): 1,096491 → 1,127396. O literal fica cravado de
+ * TCU Acórdão 2933/2026): 1,096491 → 1,127396. Mudou de novo em 13/12/2026
+ * (11,3% → 10,5%, aprovada pelo Senado em 09/12/2026): 1,127396 → 1,117318.
+ * O literal fica cravado de
  * propósito — é ele que faz uma troca descuidada de alíquota aparecer AQUI, com
  * o número à vista, em vez de passar calada por ser "derivada de A". */
 const fator = 1 / (1 - A);
-ok(perto(fator, 1.1273957158962795, 1e-12), `o fator é 1/(1−a) = ${fator.toFixed(6)}`, fator);
+ok(perto(fator, 1.1173184357541899, 1e-12), `o fator é 1/(1−a) = ${fator.toFixed(6)}`, fator);
 for (const cred of [0, .3, .6]) {
   const x = decidir(resp({ cred }), PARAMETROS_2027);
   ok(perto(x.re / x.re_liquido, fator, 1e-12),

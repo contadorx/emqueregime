@@ -84,9 +84,9 @@ export interface Premissas {
 }
 
 export const PREMISSAS_PADRAO: Premissas = {
-  /* CBS = referência do TCU (11,3%) menos 0,1 p.p., que compensa o IBS de
-     teste abaixo. Somadas, dão a própria referência. Ver lib/motor.ts. */
-  cbs: 0.112,
+  /* CBS = referência aprovada pelo Senado em 09/12/2026 (10,5%) menos 0,1 p.p.,
+     que compensa o IBS abaixo. Somadas, dão a própria referência. Ver lib/motor.ts. */
+  cbs: 0.104,
   ibs: 0.001,
   icms: 0.12,
   iss: 0.05,

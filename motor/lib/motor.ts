@@ -255,12 +255,13 @@ export const MOTOR_VERSAO = "2026.08.05";
 
 /** o que mudou em cada versão que altera resultado — o laudo não lê isto; a tela de Registros lê */
 export const MOTOR_HISTORICO: { versao: string; mudou: string }[] = [
+  { versao: "2026.12.13", mudou: "alíquota de trabalho de 11,3% (TCU) para 10,5%, aprovada pelo Senado em 09/12/2026 (PRS 76/2026): CBS de 10,4% e IBS de 0,1%" },
   { versao: "2026.08.05", mudou: "repasse líquido nas duas bandas · absorção vira S3 · tabelas de 2029 a 2033 · teto de ISS declarado indefinido de 2029 em diante" },
   { versao: "2026.07.26", mudou: "árvore reordenada: qualificação antes de custo líquido · S5 ganha saída própria · teste de preço antes da banda" },
 ];
 
 export const PARAMETROS_2027: Parametros = {
-  aliquota: 0.113,
+  aliquota: 0.105,
   das: 0.01473,
   fronteiraMin: 0.8,
   fronteiraMax: 1.2,
@@ -405,20 +406,19 @@ export function carimboAliquota(
     fixacao_ate: MARCOS_ALIQUOTA.fixacao_ate,
     fonte:
       origem?.fonte?.trim() ||
-      "Cálculo do Tribunal de Contas da União, Acórdão 2933/2026, de 28/10/2026: alíquota de " +
-        "referência da CBS para 2027 em 11,3468%, arredondada para 11,3%. A carga do exercício é " +
+      "Alíquota de referência da CBS para 2027 de 10,5%, aprovada pelo Senado Federal em " +
+        "09/12/2026 (Projeto de Resolução do Senado 76/2026, enviado à promulgação), abaixo dos " +
+        "11,3% calculados pelo TCU (Acórdão 2933/2026). A carga do exercício é " +
         "a CBS reduzida em 0,1 ponto percentual, somada ao IBS de 0,1% (0,05% estadual e 0,05% " +
         "municipal), na forma da EC 132/2023 e da LC 214/2025 — o que totaliza a própria " +
-        "referência. Quem FIXA a alíquota é Resolução do Senado Federal, com prazo até " +
-        MARCOS_ALIQUOTA.fixacao_ate + " — depois do fechamento da janela de opção, em " +
-        MARCOS_ALIQUOTA.janela_fecha + ".",
+        "referência: CBS de 10,4% e IBS de 0,1%. A aprovação veio depois do fechamento da janela " +
+        "de opção, em " + MARCOS_ALIQUOTA.janela_fecha + ".",
     nota_alternativa: fixada
       ? "O cenário de 8,8% é a estimativa anterior do Ministério da Fazenda, mantida como banda " +
         "inferior: ele mostra de quanto seria o reajuste de preço se a carga ficasse abaixo da " +
         "referência já fixada."
-      : "O cenário de 8,8% é a estimativa anterior do Ministério da Fazenda. As duas são " +
-        "estimativas publicadas, e nenhuma é norma: a alíquota de referência ainda depende de " +
-        "Resolução do Senado. A banda entre elas NÃO altera a recomendação — medido em 1.728 " +
+      : "O cenário de 8,8% é a estimativa anterior do Ministério da Fazenda, mantida como banda " +
+        "inferior enquanto a resolução aprovada pelo Senado não é promulgada. A banda NÃO altera a recomendação — medido em 1.728 " +
         "casos, a saída não muda —, porque o repasse e o ganho do comprador crescem juntos com a " +
         "alíquota. O que ela mede é o TAMANHO do reajuste a negociar, que é outra conversa.",
     consultado_em: consultadoEm,

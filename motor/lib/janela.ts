@@ -278,9 +278,9 @@ export function faseDaJanela(agora = Date.now()): FaseAtual {
           ? `alíquota em ${faltam(MARCOS.aliquota_ate, agora)} dias`
           : "alíquota sai hoje",
       chamada:
-        "A janela fechou, mas a alíquota de referência só é fixada até 15/12. O TCU já " +
-        "entregou o cálculo (11,3%); falta a resolução do Senado. Todo estudo emitido " +
-        "antes disso parte de estimativa, e diz isso.",
+        "A janela fechou. O Senado aprovou em 09/12 a alíquota de referência da CBS para " +
+        "2027 em 10,5% (CBS de 10,4% e IBS de 0,1%), abaixo dos 11,3% do TCU; a resolução " +
+        "segue para promulgação. O estudo já usa 10,5%.",
       dias: faltam(MARCOS.aliquota_ate, agora),
       marco: MARCOS.aliquota_ate,
       previsto: false,
