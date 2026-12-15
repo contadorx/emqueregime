@@ -254,6 +254,24 @@ ok(anexoDeAbertura("construcao", 360000, 999999) === 4, "construção vai para o
     ok(saida({ poder_preco: false }) === "S2",
        "preço travado troca a saída para S2 — a conta fecha, a negociação não",
        saida({ poder_preco: false }));
+    /* 15/12/2026 · cliente que compra pelo valor sem impostos. Quem fornece a
+       grande empresa responde "não consigo renegociar" e caía em S2 — mas para
+       esse comprador o IBS/CBS por fora entra em cima do valor combinado. */
+    {
+      const liq = { poder_preco: false, clientes_pelo_liquido: true };
+      ok(respostasDoMotor(comBase(liq)).preco === 2,
+         "clientes pelo líquido → preco 2, mesmo com poder_preco false");
+      ok(saida(liq) === "S4",
+         "clientes pelo líquido voltam a S4: não há reajuste a negociar", saida(liq));
+      const est = estudarAbertura(comBase(liq));
+      ok(est.alertas.some((a) => a.includes("compram pelo valor sem impostos")),
+         "o alerta do comprador pelo líquido aparece");
+      const concl = conclusaoDaAbertura(est);
+      ok(concl.includes("valor sem impostos") && !concl.includes("DESDE QUE o preço seja renegociado"),
+         "a conclusão não manda negociar reajuste com quem compra pelo líquido", concl);
+      ok(!estudarAbertura(comBase({})).alertas.some((a) => a.includes("compram pelo valor sem impostos")),
+         "registro sem o campo continua sem o alerta");
+    }
     ok(saida({ clientes_credito: 0.2 }) === "S1",
        "clientes que não aproveitam crédito trocam para S1", saida({ clientes_credito: 0.2 }));
     ok(saida({ venda_pj: 0.1 }) === "S1",

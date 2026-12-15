@@ -173,6 +173,22 @@ export interface EntradaAbertura {
    */
   poder_preco: boolean;
   /**
+   * OS CLIENTES COMPRAM PELO VALOR SEM IMPOSTOS (15/12/2026).
+   *
+   * Grande empresa no regime regular não negocia preço com nota cheia: o
+   * compras fecha o valor líquido e o sistema soma os tributos por fora, como
+   * já faz com ICMS e IPI. Quem fornece para ela respondia "não consigo
+   * renegociar preço" — e o motor lia isso como absorção, justamente no caso
+   * em que o repasse do IBS/CBS por fora é automático: o imposto entra em cima
+   * do valor combinado e volta ao comprador como crédito.
+   *
+   * Por isso a tradução é `preco = 2`, igual a "consegue reajustar". O campo
+   * fica separado de `poder_preco` porque muda o TEXTO: com esses clientes não
+   * há reajuste a negociar, e o laudo precisa dizer isso em vez de "negocie X%".
+   * Campo novo e opcional: registro antigo continua lido como antes.
+   */
+  clientes_pelo_liquido?: boolean;
+  /**
    * A RECEITA POR ATIVIDADE (13/12/2026), até quatro fatias.
    *
    * `setor` dizia "a empresa é de serviços" — e a oficina que revende peças e
@@ -438,7 +454,7 @@ export function respostasDoMotor(e: EntradaAbertura): Respostas {
        `poder_preco`. 2 e 1, e não 3 e 0, para ficar no meio de cada lado em vez
        de no extremo: se a M5 mudar a leitura, o valor do meio é o que menos
        depende de qual extremo ela escolher. */
-    preco: e.poder_preco ? 2 : 1,
+    preco: e.poder_preco || e.clientes_pelo_liquido ? 2 : 1,
     conc: 0,
     exig: 0,
   };
@@ -1287,6 +1303,12 @@ export function alertasDeAbertura(
     );
   }
 
+  if (e.clientes_pelo_liquido && pj > 0) {
+    alertas.push(
+      "Os clientes empresa compram pelo valor sem impostos. Para eles, com o Simples por fora, o IBS e a CBS entram em cima do valor combinado e voltam como crédito: não há reajuste a negociar. Com o Simples por dentro, o comprador credita só a parcela de IBS/CBS que está no DAS, menos do que credita de um fornecedor que destaca o imposto, e é com isso na conta que ele compara as cotações. Confira se todos os clientes empresa compram assim ou só os grandes."
+    );
+  }
+
   if (e.margem_lucro <= 0.05) {
     alertas.push(
       "Margem projetada muito baixa. Se ela se confirmar, o Lucro Real merece uma segunda olhada — ele tributa o lucro efetivo, não o presumido."
@@ -1303,7 +1325,7 @@ export function conclusaoDaAbertura(est: EstudoAbertura): string {
   const regime = est.estavel
     ? `Nos três cenários de faturamento, o regime de menor carga é o mesmo: ${nome}. A escolha não depende de o faturamento vir como projetado — o que é uma boa notícia para quem está começando.`
     : `No faturamento projetado, o regime de menor carga é ${nome} — mas a resposta MUDA nos outros cenários. Vale combinar uma revisão assim que os primeiros meses reais aparecerem.`;
-  return [regime, segundaConclusao(est.decisao)].filter(Boolean).join(" ");
+  return [regime, segundaConclusao(est.decisao, !!est.entrada?.clientes_pelo_liquido)].filter(Boolean).join(" ");
 }
 
 /**
@@ -1317,7 +1339,7 @@ export function conclusaoDaAbertura(est: EstudoAbertura): string {
  * A ordem é a do trabalho: primeiro o regime, depois a opção dentro dele. Não
  * dá para decidir a opção de quem não vai para o Simples.
  */
-function segundaConclusao(d: DecisaoDaAbertura | null): string {
+function segundaConclusao(d: DecisaoDaAbertura | null, peloLiquido = false): string {
   if (!d) return "";
   if (d.sem_resposta_qual) {
     return "Sobre recolher IBS e CBS por fora do documento único: este estudo NÃO responde, porque falta saber quanto dos clientes aproveita crédito integral. Veja o alerta.";
@@ -1331,6 +1353,11 @@ function segundaConclusao(d: DecisaoDaAbertura | null): string {
     case "S5":
       return `E, dentro do Simples, recolher IBS e CBS por fora do DAS reduz a carga por conta própria, pelos créditos das compras — sem depender de renegociar preço com ninguém. Resta confirmar se o custo de apurar por fora cabe no ganho.`;
     case "S4":
+      /* cliente que compra pelo valor sem impostos não renegocia: o tributo por
+         fora entra em cima do valor combinado (ver `clientes_pelo_liquido`) */
+      if (peloLiquido) {
+        return `E, dentro do Simples, recolher IBS e CBS por fora do DAS é vantajoso para os dois lados: como os clientes empresa compram pelo valor sem impostos, o tributo por fora entra em cima do valor combinado e volta para eles como crédito (folga de ${folgaPP} ponto). Com quem não compra assim, o preço precisa ser revisto.`;
+      }
       return `E, dentro do Simples, recolher IBS e CBS por fora do DAS é vantajoso para os dois lados DESDE QUE o preço seja renegociado: o repasse de equilíbrio cabe na folga do comprador, com ${folgaPP} ponto de sobra.`;
     case "S3":
       return `Sobre recolher IBS e CBS por fora do DAS, o cálculo fica na FRONTEIRA (folga de ${folgaPP} ponto) e este estudo não decide por você: a diferença entre os dois caminhos é menor que a margem de erro das premissas, e a escolha é de quem está abrindo.`;

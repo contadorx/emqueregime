@@ -62,8 +62,9 @@ final class EmQueRegime_Estudo {
       <label for="eqr-folha">Folha de salários por mês</label><div class="eqr-moeda"><span>R$</span><input id="eqr-folha" data-k="folha" data-mascara="moeda" type="text" inputmode="numeric" autocomplete="off"></div>
       <label for="eqr-prolabore">Pró-labore dos sócios por mês</label><div class="eqr-moeda"><span>R$</span><input id="eqr-prolabore" data-k="prolabore" data-mascara="moeda" type="text" inputmode="numeric" autocomplete="off"></div>
       <label for="eqr-pj">Vendas para empresas (da receita)</label><div class="eqr-pct"><input id="eqr-pj" data-k="pj" data-mascara="pct" data-max="100" type="text" inputmode="numeric" autocomplete="off"><span>%</span></div>
-      <label>Consegue renegociar preço com os clientes?</label>
-      <div class="eqr-seg" data-seg="preco"><button type="button" data-v="1">Sim</button><button type="button" data-v="0">Não</button></div>
+      <label>Consegue reajustar preço com os clientes?</label>
+      <div class="eqr-seg" data-seg="preco"><button type="button" data-v="1">Sim</button><button type="button" data-v="0">Não, o preço é travado</button><button type="button" data-v="liq">Eles compram pelo valor sem impostos</button></div>
+      <p class="eqr-ajuda">Grande empresa costuma fechar o valor sem impostos e somar os tributos por fora. Se é assim com os seus clientes, escolha a terceira opção: o IBS e a CBS por fora entram em cima do preço e voltam para eles como crédito, sem reajuste a negociar.</p>
     </fieldset>
     <fieldset class="eqr-grupo">
       <legend>A parte fiscal <span class="eqr-quem">o escritório preenche</span></legend>

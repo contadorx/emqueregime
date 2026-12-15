@@ -50,6 +50,7 @@
     e.clientes_credito = v.qual === "nr" ? 0 : +v.qual;
     e.qual_respondido = v.qual !== "nr";
     e.poder_preco = v.preco === "1";
+    e.clientes_pelo_liquido = v.preco === "liq";
     return e;
   }
   function linhas(c) {
@@ -88,7 +89,7 @@
       return {
         ats: ats, receita: num(o.r, 1e9), folha: num(o.f, 1e9), prolabore: num(o.l, 1e9),
         compras: Math.round(num(o.c, 90)), pj: Math.round(num(o.j, 100)),
-        qual: quais.indexOf(String(o.q)) >= 0 ? String(o.q) : "nr", preco: o.p === "0" ? "0" : "1"
+        qual: quais.indexOf(String(o.q)) >= 0 ? String(o.q) : "nr", preco: ["0", "1", "liq"].indexOf(String(o.p)) >= 0 ? String(o.p) : "1"
       };
     } catch (x) { return null; }
   }
@@ -299,7 +300,7 @@
         return;
       }
       var s = b.closest("[data-seg]");
-      if (s) { v[s.dataset.seg] = b.dataset.v; seg(s.dataset.seg, b.dataset.v); calc(); return; }
+      if (s) { mexeu = true; v[s.dataset.seg] = b.dataset.v; seg(s.dataset.seg, b.dataset.v); calc(); return; }
       if (b.closest("[data-eqr-abas]")) { cen = b.dataset.c; calc(); return; }
       if (b.hasAttribute("data-eqr-excel")) {
         if (!ultimo) return;
