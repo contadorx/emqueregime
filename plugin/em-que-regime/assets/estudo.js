@@ -23,13 +23,23 @@
   var sai = function (s) { return (M.SAIDAS[s] && M.SAIDAS[s].titulo) || s; };
   var EXEMPLO = { ats: [{ d: "Desenvolvimento de software", p: 100, t: "servico_fator_r" }], receita: 40000, folha: 6000, prolabore: 4000, compras: 15, pj: 90, qual: ".75", preco: "1" };
   var TIPOS = [
-    ["comercio", "Comércio (Anexo I)"],
-    ["industria", "Indústria (Anexo II)"],
-    ["servico_fator_r", "Serviço do fator R (III ou V)"],
-    ["servico_iii", "Serviço do Anexo III"],
-    ["servico_iv", "Serviço do Anexo IV"],
-    ["transporte_carga", "Transporte de carga (III)"]
+    ["comercio", "Revenda de produtos (Anexo I)"],
+    ["industria", "Fabricação (Anexo II)"],
+    ["servico_fator_r", "Consultoria, software… (fator R)"],
+    ["servico_iii", "Conserto, manutenção… (Anexo III)"],
+    ["servico_iv", "Obra, limpeza, vigilância (Anexo IV)"],
+    ["transporte_carga", "Transporte de carga (Anexo III)"]
   ];
+  /* As saídas do motor em linguagem de quem abre (fase 1, 16/12/2026). */
+  var CURTO = {
+    S1: "pagar por dentro do DAS",
+    S2: "por dentro agora, preparando a troca",
+    S3: "empate: decisão de quem abre",
+    S4: "pagar por fora, com reajuste",
+    S5: "pagar por fora"
+  };
+  var FAMILIA = { simples_puro: "Simples Nacional", simples_hibrido: "Simples Nacional", presumido: "Lucro Presumido", real: "Lucro Real" };
+  var EIXO = { receita: "o faturamento", venda_pj: "a parte vendida a empresas", folha: "os salários", prolabore: "o pró-labore", compras_credito: "as compras com crédito" };
   var ROMANO = ["", "I", "II", "III", "IV", "V"];
   var MAX_ATS = 4;
   function copiaExemplo() { var c = Object.assign({}, EXEMPLO); c.ats = EXEMPLO.ats.map(function (a) { return Object.assign({}, a); }); return c; }
@@ -97,7 +107,7 @@
   function montarExemplo(raiz) {
     var r = M.estudarAbertura(entrada(EXEMPLO)), cen = "base";
     q(raiz, "[data-eqr-ver]").textContent = r.estavel
-      ? "Menor carga nos três cenários: " + nomes[r.recomendado.regime] + ". Recolher por fora: " + sai(r.decisao.saida).toLowerCase() + "."
+      ? "Menor carga nos três cenários: " + FAMILIA[r.recomendado.regime] + ". IBS e CBS: " + (CURTO[r.decisao.saida] || sai(r.decisao.saida).toLowerCase()) + "."
       : "O regime de menor carga muda conforme o faturamento.";
     function desenhar() {
       q(raiz, "[data-eqr-abas]").innerHTML = abas(r, cen);
@@ -194,6 +204,74 @@
     });
   }
 
+  /* ---------- Resposta curta, nota de R$ 1.000 e o que mudaria a resposta ---------- */
+  function pct1(v) { return (v * 100).toLocaleString("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + "%"; }
+  function familiaDe(c) { return FAMILIA[c.comparativo.menor.regime] || nomes[c.comparativo.menor.regime]; }
+  function noSimples(c) { return /^simples/.test(c.comparativo.menor.regime); }
+  function linhaRegime(r) {
+    var base = r.cenarios.find(function (c) { return c.chave === "base"; }) || r.cenarios[1];
+    if (r.estavel) return "<b>Abra no " + esc(familiaDe(base)) + ".</b> É o regime com menos imposto nos três cenários de faturamento: 40% abaixo do previsto, como previsto e 50% acima.";
+    var outros = r.cenarios.filter(function (c) { return familiaDe(c) !== familiaDe(base); })
+      .map(function (c) { return (c.chave === "baixo" || /menos/i.test(c.rotulo) ? "se o faturamento vier 40% menor" : "se o faturamento crescer 50%") + ", " + familiaDe(c); });
+    if (!outros.length) return "<b>Abra no " + esc(familiaDe(base)) + ".</b> É o regime com menos imposto no faturamento previsto.";
+    return "<b>Pelo faturamento previsto, " + esc(familiaDe(base)) + ".</b> Mas a resposta muda: " + esc(outros.join("; ")) + ". Combine com o contador de rever assim que os primeiros meses reais aparecerem.";
+  }
+  function linhaDentroFora(r, v) {
+    var d = r.decisao, res = d.resultado || {}, s = d.saida, t;
+    if (s === "S1") t = (+v.pj || 0) < 30
+      ? "<b>Pague o IBS e a CBS por dentro, no DAS.</b> Quase tudo o que você vende é para pessoas físicas, que não aproveitam crédito: pagar por fora só aumentaria o imposto."
+      : "<b>Pague o IBS e a CBS por dentro, no DAS.</b> Poucos dos seus clientes aproveitam o crédito, e pagar por fora aumentaria o imposto sem retorno para eles.";
+    else if (s === "S2") t = "<b>Por dentro agora, e prepare a troca.</b> Pagar por fora compensa, mas pede um reajuste de " + pct1(res.re || 0) + " que você disse não conseguir negociar já. Converse com os clientes e decida na próxima janela.";
+    else if (s === "S3") t = "<b>Empate: pagar por dentro ou por fora se defendem.</b> A diferença é menor que a margem de erro das suas estimativas. Decida com o seu contador; o exemplo da nota de R$ 1.000, logo abaixo, mostra a conta.";
+    else if (s === "S4") t = v.preco === "liq"
+      ? "<b>Pague o IBS e a CBS por fora.</b> Como os seus clientes compram pelo valor sem impostos, o imposto entra em cima do preço e volta para eles como crédito."
+      : "<b>Pague o IBS e a CBS por fora, reajustando o preço em " + pct1(res.re || 0) + ".</b> Os seus clientes recuperam mais crédito do que pagam a mais.";
+    else if (s === "S5") t = "<b>Pague o IBS e a CBS por fora.</b> Com os créditos das suas próprias compras, a empresa paga menos, sem precisar mexer no preço.";
+    else t = "<b>IBS e CBS: " + esc(sai(s)) + ".</b>";
+    if (d.sem_resposta_qual) t += " <i>Falta saber quantos clientes aproveitam crédito: o escritório completa essa parte.</i>";
+    return t;
+  }
+  function linhaAgora(r) {
+    var f = r.fator_r || {}, s = r.decisao.saida;
+    if (f.aplicavel && f.vale && f.prolabore_extra_mensal > 0)
+      return "<b>Suba o pró-labore em " + brl(f.prolabore_extra_mensal) + " por mês.</b> A empresa passa para o Anexo III e paga " + brl(f.economia_anual) + " a menos de imposto por ano, contra " + brl(f.custo_extra_anual) + " a mais de INSS. O dinheiro do pró-labore continua com o sócio.";
+    if (f.aplicavel && f.atual >= 0.28)
+      return "<b>Mantenha salários e pró-labore em pelo menos 28% do faturamento.</b> É isso que deixa a empresa no Anexo III, o mais barato para o seu serviço.";
+    if (s === "S2") return "<b>Converse com os principais clientes sobre o preço</b> antes da próxima janela (março ou setembro).";
+    return "<b>Guarde este estudo.</b> Reveja a escolha se o faturamento ficar 30% acima ou abaixo do previsto, ou se mudar o tipo de cliente.";
+  }
+  function notaMil(r, v, c) {
+    var d = r.decisao, res = d.resultado || {}, a = M.PARAMETROS_2027.aliquota;
+    if (!noSimples(c) || !(+v.pj > 0) || !(res.rq > 0) || ["S2", "S3", "S4"].indexOf(d.saida) < 0 || !(res.re > 0)) return "";
+    var hojeCred = 1000 * d.das, hojeCusto = 1000 - hojeCred;
+    var nota = 1000 * (1 + res.re), foraCred = nota * a, foraCusto = nota - foraCred, dif = foraCusto - hojeCusto;
+    var fim = d.saida === "S3"
+      ? "Para o cliente, a diferença é de " + brl(Math.abs(dif)) + " em cada R$ 1.000: quase nada. Por isso o resultado é empate."
+      : dif <= 0 ? "O cliente gasta " + brl(-dif) + " a menos em cada R$ 1.000, mesmo pagando o reajuste: dá para negociar."
+      : "Para o cliente fica " + brl(dif) + " mais caro em cada R$ 1.000: o reajuste não se paga para ele.";
+    return '<div class="eqr-nota"><h3 class="eqr-sub">O que o seu cliente empresa vê, numa nota de R$ 1.000</h3>' +
+      '<div class="eqr-scroll"><table><tr><th></th><th>Por dentro</th><th>Por fora (+' + pct1(res.re) + ')</th></tr>' +
+      "<tr><td>Valor da nota</td><td>" + brl(1000) + "</td><td>" + brl(nota) + "</td></tr>" +
+      "<tr><td>Crédito que o cliente recupera</td><td>" + brl(hojeCred) + "</td><td>" + brl(foraCred) + "</td></tr>" +
+      "<tr><td><b>Custo para o cliente</b></td><td><b>" + brl(hojeCusto) + "</b></td><td><b>" + brl(foraCusto) + "</b></td></tr></table></div>" +
+      '<p class="eqr-meta">' + esc(fim) + " O reajuste de " + pct1(res.re) + " é o que cobre o custo de a empresa pagar por fora, cobrado dos clientes que aproveitam crédito." +
+      (v.preco === "liq" ? " Como os seus clientes compram pelo valor sem impostos, a linha que conta para eles é a do custo." : "") + "</p></div>";
+  }
+  function fmtEixo(eixo, val) { return eixo === "venda_pj" || eixo === "compras_credito" ? Math.round(val * 100) + "% da receita" : brl(val) + " por mês"; }
+  function oQueMuda(r) {
+    var xs = [];
+    (r.viradas || []).forEach(function (e) {
+      (e.viradas || []).forEach(function (x) {
+        var de = x.resposta === "decisao" ? CURTO[x.de] : (FAMILIA[x.de] || nomes[x.de] || x.de);
+        var para = x.resposta === "decisao" ? CURTO[x.para] : (FAMILIA[x.para] || nomes[x.para] || x.para);
+        if (!de || !para || de === para) return;
+        xs.push("Se " + (EIXO[x.eixo] || x.eixo) + " ficar " + (x.sentido === "descendo" ? "abaixo" : "acima") + " de " + fmtEixo(x.eixo, x.valor) + ", a resposta passa de “" + de + "” para “" + para + "”.");
+      });
+    });
+    if (!xs.length) return '<h3 class="eqr-sub">O que mudaria a resposta</h3><p class="eqr-meta">Nada dentro de uma faixa larga de faturamento, salários e vendas a empresas. A escolha é estável para o seu caso.</p>';
+    return '<h3 class="eqr-sub">O que mudaria a resposta</h3><ul class="eqr-muda">' + xs.map(function (t) { return "<li>" + esc(t) + "</li>"; }).join("") + "</ul>";
+  }
+
   function montarEstudo(raiz) {
     var recebido = decodificar(location.hash);
     var v = recebido || copiaExemplo(), cen = "base", ultimo = null, mexeu = false;
@@ -233,28 +311,53 @@
       var soma = somaAts(v);
       if (soma !== 100) {
         ultimo = null;
-        q(raiz, "[data-eqr-ver]").textContent = "As atividades somam " + soma + "% da receita. Ajuste para 100% e o estudo recalcula.";
+        aviso("As atividades somam " + soma + "% da receita. Ajuste para 100% e o estudo recalcula.");
         return;
       }
-      try { r = M.estudarAbertura(entrada(v)); } catch (err) { ultimo = null; q(raiz, "[data-eqr-ver]").textContent = "Confira os números: o estudo não fechou com estes dados."; return; }
+      try { r = M.estudarAbertura(entrada(v)); } catch (err) { ultimo = null; aviso("Confira os números: o estudo não fechou com estes dados."); return; }
       ultimo = r;
-      q(raiz, "[data-eqr-ver]").textContent = r.estavel ? "Menor carga nos três cenários: " + nomes[r.recomendado.regime] : "O regime de menor carga muda conforme o faturamento";
-      q(raiz, "[data-eqr-concl]").textContent = M.conclusaoDaAbertura(r);
+      aviso("");
+      q(raiz, "[data-eqr-curta]").innerHTML = [linhaRegime(r), noSimples(r.cenarios.find(function (x) { return x.chave === "base"; }) || r.cenarios[1]) ? linhaDentroFora(r, v) : "<b>Fora do Simples, o IBS e a CBS já são pagos à parte</b>, com crédito cheio para os clientes.", linhaAgora(r)]
+        .map(function (t) { return "<li>" + t + "</li>"; }).join("");
       q(raiz, "[data-eqr-abas]").innerHTML = abas(r, cen);
       var c = r.cenarios.find(function (x) { return x.chave === cen; }) || r.cenarios[1];
       q(raiz, "[data-eqr-bar]").innerHTML = linhas(c);
       var hib = c.comparativo.regimes.find(function (x) { return x.regime === "simples_hibrido"; });
-      q(raiz, "[data-eqr-credito]").textContent = "Neste cenário, a receita é de " + brl(c.receita_anual) + " por ano, " + anexosTexto(c) + " do Simples. Com o Simples por fora, o cliente aproveita " + brl(hib ? hib.credito_ao_cliente : 0) + " de crédito por ano.";
+      var cred = hib ? hib.credito_ao_cliente : 0;
+      q(raiz, "[data-eqr-credito]").textContent = "Neste cenário, a receita é de " + brl(c.receita_anual) + " por ano, " + anexosTexto(c) + " do Simples. " +
+        ((+v.pj || 0) > 0 && cred > 0
+          ? "Pagando por fora, o imposto da empresa sobe, mas até " + brl(cred * (+v.pj || 0) / 100) + " por ano voltam aos seus clientes empresa como crédito. Por isso a barra sozinha não decide."
+          : "Como os clientes são pessoas físicas, que não aproveitam crédito, aqui vale a barra menor.");
+      q(raiz, "[data-eqr-nota]").innerHTML = notaMil(r, v, r.cenarios.find(function (x) { return x.chave === "base"; }) || r.cenarios[1]);
+      q(raiz, "[data-eqr-muda]").innerHTML = oQueMuda(r);
+      /* o alerta de venda a empresas repete a linha 2 da resposta curta: fica só na parte do contador */
+      var visiveis = (r.alertas || []).filter(function (x) { return !/da receita vai para outras empresas/.test(x); });
+      q(raiz, "[data-eqr-atencao]").innerHTML = visiveis.length ? '<h3 class="eqr-sub">Atenção</h3>' + visiveis.map(function (x) { return '<div class="eqr-bloco eqr-alerta">' + esc(x) + "</div>"; }).join("") : "";
+      fixo(r);
+      q(raiz, "[data-eqr-concl]").textContent = M.conclusaoDaAbertura(r);
       var b = ['<div class="eqr-bloco"><b>Recolher IBS e CBS por fora do DAS: ' + esc(sai(r.decisao.saida)) + ".</b> " + esc(r.decisao.resultado.motivo || "") + "</div>"];
       if (r.fator_r && r.fator_r.aplicavel && r.fator_r.frase) b.push('<div class="eqr-bloco"><b>Fator R.</b> ' + esc(r.fator_r.frase) + "</div>");
       (r.viradas || []).forEach(function (x) {
-        b.push('<div class="eqr-bloco"><b>Ponto de virada.</b> ' + esc(M.fraseDaVirada(x).replace(/\bS([123])\b/g, function (m, n) { return "“" + sai("S" + n).toLowerCase() + "”"; })) + "</div>");
+        b.push('<div class="eqr-bloco"><b>Ponto de virada.</b> ' + esc(M.fraseDaVirada(x).replace(/\bS([12345])\b/g, function (m, n) { return "“" + sai("S" + n).toLowerCase() + "”"; })) + "</div>");
       });
-      (r.alertas || []).forEach(function (a) { b.push('<div class="eqr-bloco eqr-alerta">' + esc(a) + "</div>"); });
+      (r.alertas || []).forEach(function (x) { b.push('<div class="eqr-bloco eqr-alerta">' + esc(x) + "</div>"); });
       q(raiz, "[data-eqr-blk]").innerHTML = b.join("").replace(/(\d)\.(\d+)×/g, "$1,$2×");
       q(raiz, "[data-eqr-mem]").innerHTML = "<tr><th>Passo</th><th>Conta</th><th>Resultado</th></tr>" + (r.memoria || []).map(function (p) {
         return "<tr><td>" + esc(p.passo) + "</td><td>" + esc(p.substituicao) + "</td><td>" + esc(p.resultado) + "</td></tr>";
       }).join("");
+    }
+    /* Aviso no lugar da resposta (soma das atividades, número que não fecha) */
+    function aviso(t) {
+      var el = q(raiz, "[data-eqr-ver]");
+      el.textContent = t; el.hidden = !t;
+      q(raiz, "[data-eqr-curta]").hidden = !!t;
+      if (t) { var f = q(raiz, "[data-eqr-fixo]"); f.textContent = t; }
+    }
+    /* Faixa fixa no celular com a resposta, enquanto o resultado está fora da tela */
+    function fixo(r) {
+      var base = r.cenarios.find(function (x) { return x.chave === "base"; }) || r.cenarios[1];
+      var f = q(raiz, "[data-eqr-fixo]");
+      f.innerHTML = "<span><b>" + esc(familiaDe(base)) + "</b>" + (noSimples(base) ? " · IBS e CBS: " + esc(CURTO[r.decisao.saida] || "") : "") + "</span><span>Ver ↓</span>";
     }
     q(raiz, "[data-eqr-aliq]").textContent = pct(M.PARAMETROS_2027.aliquota);
     raiz.querySelector("form").addEventListener("input", function (e) {
@@ -322,6 +425,11 @@
       location.href = "mailto:?subject=" + encodeURIComponent("Estudo de abertura: confira a sua parte") +
         "&body=" + encodeURIComponent("Preenchi o que sei do estudo de abertura. Confira a sua parte e me devolva o link:\n\n" + linkAtual());
     });
+    (function () {
+      var f = q(raiz, "[data-eqr-fixo]"), alvo = q(raiz, "[data-eqr-res]");
+      if (!("IntersectionObserver" in window)) return;
+      new IntersectionObserver(function (es) { f.hidden = es[0].isIntersecting; }, { threshold: 0.05 }).observe(alvo);
+    })();
     escrever(); calc();
   }
 
